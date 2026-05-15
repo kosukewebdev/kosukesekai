@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>kosuke.sekai</title>
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&family=Noto+Serif+JP:wght@300;400;600&display=swap" rel="stylesheet"/>
+  <style>
+    /* ── RESET & ROOT ── */
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --red:#e05252;--gold:#d4a853;--text:#e8e4f0;--muted:#8b8ba0;
+      --green:#3dd68c;--purple:#a78bfa;--cyan:#4fc3f7;--orange:#fb923c;
+      --hero-bg:#0d1117;
+      --about-bg:#0f1923;
+      --rekomen-bg:#130f1f;
+      --content-bg:#0d1a14;
+      --contact-bg:#110d1a;
+    }
+    html{scroll-behavior:smooth}
+    body{font-family:'Noto Serif JP',serif;background:var(--hero-bg);color:var(--text);overflow-x:hidden}
+    ::-webkit-scrollbar{width:4px}
+    ::-webkit-scrollbar-track{background:#080c10}
+    ::-webkit-scrollbar-thumb{background:var(--red);border-radius:2px}
+
+    /* ── NAV ── */
+    #scroll-progress{position:fixed;top:0;left:0;right:0;height:2px;background:rgba(255,255,255,.06);z-index:300;pointer-events:none}
+    #scroll-progress-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--red),var(--gold),var(--cyan));transition:width .1s linear;border-radius:0 2px 2px 0}
+
+    nav{position:fixed;top:2px;left:0;right:0;z-index:200;display:flex;justify-content:space-between;align-items:center;padding:1rem 3rem;background:rgba(13,17,23,0.92);backdrop-filter:blur(20px);border-bottom:1px solid rgba(228,82,82,0.12);transition:padding .3s}
+    nav.scrolled{padding:.7rem 3rem}
+    .nav-logo{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;font-size:1.05rem;letter-spacing:.08em;color:var(--text);text-decoration:none;flex-shrink:0}
+    .nav-logo span{color:var(--red)}
+
+    .nav-links{list-style:none;display:flex;gap:0;align-items:center}
+    .nav-links li a{font-family:'Zen Kaku Gothic New',sans-serif;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-decoration:none;padding:.45rem .8rem;display:block;border-radius:4px;transition:color .2s,background .2s;white-space:nowrap;position:relative}
+    .nav-links li a::after{content:'';position:absolute;bottom:2px;left:.8rem;right:.8rem;height:1px;background:var(--red);transform:scaleX(0);transition:transform .2s;transform-origin:left}
+    .nav-links li a:hover{color:#fff}
+    .nav-links li a:hover::after{transform:scaleX(1)}
+    .nav-links li a.active{color:#fff}
+    .nav-links li a.active::after{transform:scaleX(1)}
+
+    /* Hamburger */
+    .nav-burger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:.4rem;background:none;border:none;z-index:210}
+    .nav-burger span{display:block;width:22px;height:2px;background:var(--text);border-radius:2px;transition:transform .3s,opacity .3s,width .3s}
+    .nav-burger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+    .nav-burger.open span:nth-child(2){opacity:0;width:0}
+    .nav-burger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+    /* Mobile drawer */
+    .nav-drawer{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(8,10,18,0.97);backdrop-filter:blur(24px);z-index:190;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.4rem;opacity:0;pointer-events:none;transition:opacity .3s}
+    .nav-drawer.open{opacity:1;pointer-events:all}
+    .nav-drawer a{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:700;font-size:1.1rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.45);text-decoration:none;padding:.7rem 2rem;transition:color .2s,transform .2s;display:flex;align-items:center;gap:.8rem}
+    .nav-drawer a:hover,.nav-drawer a.active{color:#fff;transform:translateX(6px)}
+    .nav-drawer a .drawer-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;opacity:0;transition:opacity .2s}
+    .nav-drawer a.active .drawer-dot,.nav-drawer a:hover .drawer-dot{opacity:1}
+
+    /* Back to top */
+    #back-to-top{position:fixed;bottom:2rem;right:2rem;width:40px;height:40px;background:rgba(224,82,82,.15);border:1px solid rgba(224,82,82,.3);color:var(--red);font-size:.9rem;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:2px;z-index:150;opacity:0;transform:translateY(12px);transition:opacity .3s,transform .3s,background .2s;pointer-events:none}
+    #back-to-top.visible{opacity:1;transform:translateY(0);pointer-events:all}
+    #back-to-top:hover{background:rgba(224,82,82,.3)}
+
+    /* ── HERO ── */
+    #hero{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:6rem 3rem 3rem;position:relative;overflow:hidden;background:var(--hero-bg)}
+    #hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 70% 50%,rgba(79,195,247,.06) 0%,transparent 70%);pointer-events:none}
+    .hero-bg-text{position:absolute;bottom:-2rem;right:-1rem;font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;font-size:clamp(8rem,20vw,18rem);color:rgba(79,195,247,.04);line-height:1;pointer-events:none;user-select:none;white-space:nowrap}
+    .hero-left{position:relative;z-index:2}
+    .hero-tag{font-family:'Zen Kaku Gothic New',sans-serif;font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:var(--cyan);margin-bottom:1.5rem;display:flex;align-items:center;gap:.8rem}
+    .hero-tag::before{content:'';display:inline-block;width:2rem;height:1px;background:var(--cyan)}
+    h1{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;font-size:clamp(2.8rem,5vw,4.8rem);line-height:1.06;color:#fff;margin-bottom:1.4rem}
+    h1 .accent{color:var(--red)}
+    .hero-desc{font-size:.95rem;line-height:1.9;color:var(--muted);max-width:400px;margin-bottom:2.5rem}
+    .hero-cta{display:inline-flex;align-items:center;gap:.8rem;background:var(--red);color:#fff;padding:.9rem 2rem;font-family:'Zen Kaku Gothic New',sans-serif;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;transition:background .2s,transform .2s}
+    .hero-cta:hover{background:#c03a3a;transform:translateX(4px)}
+    .hero-cta::after{content:'→'}
+    .hero-right{position:relative;z-index:2;display:flex;justify-content:center;align-items:center}
+    .hero-visual{position:relative;width:300px;height:400px}
+    .card-float{position:absolute;border-radius:2px;animation:float 4s ease-in-out infinite}
+    .card-float:nth-child(1){width:192px;height:255px;background:linear-gradient(135deg,#1a2744,#0f3460);top:0;left:20px;animation-delay:0s;display:flex;flex-direction:column;justify-content:flex-end;padding:1.2rem;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+    .card-float:nth-child(2){width:152px;height:198px;background:linear-gradient(135deg,#7b1d1d,#c0392b);bottom:20px;right:5px;animation-delay:1.5s;display:flex;flex-direction:column;justify-content:flex-end;padding:1rem;box-shadow:0 20px 50px rgba(192,57,43,.4)}
+    .card-float:nth-child(3){width:92px;height:125px;background:linear-gradient(135deg,#92611a,#d4a853);top:55px;right:15px;animation-delay:.8s;box-shadow:0 10px 30px rgba(212,168,83,.3)}
+    .card-label{font-family:'Zen Kaku Gothic New',sans-serif;font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:.3rem}
+    .card-title{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:700;font-size:.82rem;color:#fff;line-height:1.3}
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+
+    /* ── ABOUT ── */
+    #about{min-height:100vh;background:var(--about-bg);color:#fff;display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:6rem 3rem;position:relative;overflow:hidden}
+    #about::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 20% 50%,rgba(167,139,250,.07) 0%,transparent 70%);pointer-events:none}
+    .grid-deco{position:absolute;inset:0;background-image:linear-gradient(rgba(167,139,250,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(167,139,250,.04) 1px,transparent 1px);background-size:60px 60px;pointer-events:none}
+    .about-left{position:relative;z-index:2}
+    .about-right{position:relative;z-index:2;display:flex;flex-direction:column;gap:1.1rem;padding-left:3rem}
+    .acard{background:rgba(167,139,250,.05);border:1px solid rgba(167,139,250,.14);padding:1.3rem 1.6rem;transition:border-color .3s,background .3s}
+    .acard:hover{border-color:rgba(167,139,250,.4);background:rgba(167,139,250,.09)}
+    .acard-icon{font-size:1.25rem;margin-bottom:.4rem}
+    .acard h3{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:700;font-size:.9rem;letter-spacing:.05em;color:#fff;margin-bottom:.3rem}
+    .acard p{font-size:.78rem;line-height:1.75;color:rgba(255,255,255,.42)}
+
+    /* ── SHARED STAG & H2 ── */
+    .stag{font-family:'Zen Kaku Gothic New',sans-serif;font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;margin-bottom:1.4rem;display:flex;align-items:center;gap:.8rem}
+    .stag::before{content:'';display:inline-block;width:2rem;height:1px}
+    .stag.blue{color:var(--purple)}.stag.blue::before{background:var(--purple)}
+    .stag.red{color:var(--red)}.stag.red::before{background:var(--red)}
+    .stag.purple{color:var(--purple)}.stag.purple::before{background:var(--purple)}
+    .stag.gold{color:var(--gold)}.stag.gold::before{background:var(--gold)}
+    .stag.green{color:var(--green)}.stag.green::before{background:var(--green)}
+    .stag.cyan{color:var(--cyan)}.stag.cyan::before{background:var(--cyan)}
+    .stag.orange{color:var(--orange)}.stag.orange::before{background:var(--orange)}
+    .stag.center{justify-content:center}
+    h2{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;font-size:clamp(1.9rem,3.2vw,3rem);line-height:1.12;margin-bottom:1.4rem}
+    .about-desc{font-size:.93rem;line-height:2;color:rgba(255,255,255,.52);max-width:420px}
+
+    /* ── SHARED SECTION HEADER ── */
+    .section-header,.rekomen-header,.jadwal-header,.content-header{text-align:center;margin-bottom:3rem;position:relative;z-index:2}
+    .section-header h2,.rekomen-header h2,.jadwal-header h2,.content-header h2{color:#fff}
+    .section-subtitle,.jadwal-subtitle{font-size:.82rem;color:var(--muted);margin-top:.6rem;letter-spacing:.05em}
+
+    /* ── REKOMENDASI ── */
+    #rekomen{background:var(--rekomen-bg);padding:5rem 3rem;position:relative}
+    #rekomen::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 50% 40% at 80% 20%,rgba(212,168,83,.05) 0%,transparent 70%);pointer-events:none}
+    .tab-bar{display:flex;justify-content:center;gap:.6rem;margin-bottom:3rem;flex-wrap:wrap;position:relative;z-index:2}
+    .tab-btn{font-family:'Zen Kaku Gothic New',sans-serif;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;padding:.55rem 1.4rem;border:1px solid rgba(212,168,83,.2);background:transparent;color:var(--muted);cursor:pointer;transition:all .2s}
+    .tab-btn.active,.tab-btn:hover{background:var(--gold);color:#0d0d0d;border-color:var(--gold)}
+    .tab-panel{display:none;position:relative;z-index:2}
+    .tab-panel.active{display:block}
+    .genre-bar{display:flex;gap:.5rem;margin-bottom:2rem;flex-wrap:wrap}
+    .genre-btn{font-family:'Zen Kaku Gothic New',sans-serif;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;padding:.38rem 1rem;border:1px solid rgba(255,255,255,.1);background:transparent;color:var(--muted);cursor:pointer;border-radius:99px;transition:all .2s}
+    .genre-btn.active,.genre-btn:hover{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3)}
+    .rec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1.2rem}
+    .rec-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);padding:1.3rem;position:relative;transition:box-shadow .25s,transform .25s,border-color .25s;cursor:default}
+    .rec-card:hover{box-shadow:0 8px 32px rgba(0,0,0,.4);transform:translateY(-3px);border-color:rgba(255,255,255,.15)}
+    .rec-card[data-hidden="true"]{display:none}
+    .rc-genre{font-family:'Zen Kaku Gothic New',sans-serif;font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;margin-bottom:.5rem;display:inline-block;padding:.2rem .7rem;border-radius:99px}
+    .rc-genre.action{background:rgba(224,82,82,.15);color:#f08080}
+    .rc-genre.fantasy{background:rgba(167,139,250,.15);color:#c4b5fd}
+    .rc-genre.romance{background:rgba(212,168,83,.15);color:#e4b860}
+    .rc-genre.school{background:rgba(61,214,140,.15);color:#6ee7b7}
+    .rc-genre.thriller{background:rgba(148,163,184,.12);color:#94a3b8}
+    .rc-genre.slice{background:rgba(79,195,247,.15);color:#7dd3fc}
+    .rc-genre.cultivation{background:rgba(224,82,82,.15);color:#f08080}
+    .rc-genre.xianxia{background:rgba(167,139,250,.15);color:#c4b5fd}
+    .rc-genre.legend{background:rgba(212,168,83,.15);color:#e4b860}
+    .rc-genre.modern{background:rgba(61,214,140,.15);color:#6ee7b7}
+    .rc-genre.dark{background:rgba(148,163,184,.12);color:#94a3b8}
+    .rc-genre.isekai{background:rgba(167,139,250,.15);color:#c4b5fd}
+    .rc-title{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:700;font-size:.9rem;color:#fff;margin-bottom:.4rem;line-height:1.3}
+    .rc-desc{font-size:.77rem;line-height:1.7;color:var(--muted)}
+    .rc-status{position:absolute;top:1rem;right:1rem;font-family:'Zen Kaku Gothic New',sans-serif;font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.22)}
+
+    /* ── CONTENT ── */
+    #content{background:#0e0f1e;padding:5rem 3rem;position:relative}
+    #content::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 0%,rgba(124,106,247,.07) 0%,transparent 70%);pointer-events:none}
+    .cgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4rem;max-width:1100px;margin:0 auto;position:relative;z-index:2}
+    .citem{position:relative;aspect-ratio:3/4;overflow:hidden;cursor:pointer;border-radius:3px}
+    .citem-bg{position:absolute;inset:0;transition:transform .55s ease;background-size:cover;background-position:center top}
+    .citem:hover .citem-bg{transform:scale(1.07)}
+    .citem-overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 0%,rgba(0,0,0,.08) 35%,rgba(0,0,0,.82) 100%)}
+    .citem-info{position:absolute;bottom:0;left:0;right:0;padding:1.3rem 1.1rem;z-index:2}
+    .ci-genre-tag{font-family:'Zen Kaku Gothic New',sans-serif;font-size:.56rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:.35rem;display:block}
+    .ci-title{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:700;font-size:.88rem;color:#fff;line-height:1.3}
+    .ci-sub{font-size:.7rem;color:rgba(255,255,255,.5);margin-top:.2rem}
+    .ci-deco{position:absolute;top:.9rem;right:.9rem;z-index:2;background:rgba(0,0,0,.4);backdrop-filter:blur(6px);width:32px;height:32px;border:1px solid rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:.85rem;border-radius:2px}
+
+    /* ── JADWAL SPRING 2026 ── */
+    #jadwal{background:#0a0f1c;padding:5rem 3rem;position:relative;overflow:hidden}
+    #jadwal::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 30% 80%,rgba(79,195,247,.06) 0%,transparent 70%);pointer-events:none}
+    #jadwal::after{content:'SPRING';position:absolute;bottom:-3rem;left:-1rem;font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;font-size:clamp(6rem,16vw,14rem);color:rgba(79,195,247,.03);line-height:1;pointer-events:none;user-select:none}
+    .day-bar{display:flex;justify-content:center;gap:.5rem;margin-bottom:2.5rem;flex-wrap:wrap;position:relative;z-index:2}
+    .day-btn{font-family:'Zen Kaku Gothic New',sans-serif;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;padding:.5rem 1.2rem;border:1px solid rgba(79,195,247,.2);background:transparent;color:var(--muted);cursor:pointer;border-radius:99px;transition:all .2s}
+    .day-btn.active,.day-btn:hover{background:var(--cyan);color:#060c14;border-color:var(--cyan)}
+    .schedule-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;position:relative;z-index:2}
+    .sch-card{background:rgba(79,195,247,.04);border:1px solid rgba(79,195,247,.1);padding:1.2rem 1.4rem;position:relative;transition:border-color .25s,background .25s;display:flex;gap:1rem;align-items:flex-start}
+    .sch-card[data-hidden="true"]{display:none}
+    .sch-card:hover{border-color:rgba(79,195,247,.3);background:rgba(79,195,247,.07)}
+    .sch-day-badge{flex-shrink:0;width:44px;height:44px;border-radius:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900}
+    .sch-day-badge .day-label{font-size:.46rem;letter-spacing:.12em;text-transform:uppercase;opacity:.7}
+    .sch-day-badge .day-num{font-size:1.05rem;line-height:1}
+    .day-sun .sch-day-badge{background:rgba(251,146,60,.15);color:var(--orange)}
+    .day-mon .sch-day-badge{background:rgba(61,214,140,.15);color:var(--green)}
+    .day-tue .sch-day-badge{background:rgba(79,195,247,.15);color:var(--cyan)}
+    .day-wed .sch-day-badge{background:rgba(167,139,250,.15);color:var(--purple)}
+    .day-thu .sch-day-badge{background:rgba(212,168,83,.15);color:var(--gold)}
+    .day-fri .sch-day-badge{background:rgba(224,82,82,.15);color:var(--red)}
+    .day-sat .sch-day-badge{background:rgba(148,163,184,.12);color:#94a3b8}
+    .sch-info{flex:1;min-width:0}
+    .sch-title{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:700;font-size:.88rem;color:#fff;line-height:1.3;margin-bottom:.3rem}
+    .sch-meta{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-bottom:.25rem}
+    .sch-type{font-family:'Zen Kaku Gothic New',sans-serif;font-size:.54rem;letter-spacing:.12em;text-transform:uppercase;padding:.16rem .55rem;border-radius:99px}
+    .type-sequel{background:rgba(212,168,83,.15);color:#e4b860}
+    .type-new{background:rgba(61,214,140,.15);color:#6ee7b7}
+    .type-continue{background:rgba(148,163,184,.1);color:#94a3b8}
+    .sch-platform{font-size:.62rem;color:rgba(255,255,255,.28);font-family:'Zen Kaku Gothic New',sans-serif}
+    .sch-premiere{font-size:.64rem;color:var(--cyan);font-family:'Zen Kaku Gothic New',sans-serif;letter-spacing:.04em;display:block;margin-bottom:.2rem}
+    .sch-desc{font-size:.74rem;line-height:1.65;color:var(--muted)}
+
+    /* ── MANHWA 2026 ── */
+    #manhwa2026{background:#0c1118;padding:5rem 3rem;position:relative;overflow:hidden}
+    #manhwa2026::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 50% 40% at 90% 30%,rgba(61,214,140,.05) 0%,transparent 70%);pointer-events:none}
+    #manhwa2026::after{content:'漫畫';position:absolute;bottom:-2rem;right:-1rem;font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;font-size:clamp(7rem,18vw,15rem);color:rgba(61,214,140,.03);line-height:1;pointer-events:none;user-select:none}
+    .m26-filter-bar{display:flex;gap:.5rem;margin-bottom:2rem;flex-wrap:wrap;position:relative;z-index:2;justify-content:center}
+    .m26-filter-btn{font-family:'Zen Kaku Gothic New',sans-serif;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;padding:.38rem 1rem;border:1px solid rgba(61,214,140,.15);background:transparent;color:var(--muted);cursor:pointer;border-radius:99px;transition:all .2s}
+    .m26-filter-btn.active,.m26-filter-btn:hover{background:rgba(61,214,140,.15);color:var(--green);border-color:rgba(61,214,140,.4)}
+    .m26-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1.1rem;position:relative;z-index:2}
+    .m26-card{background:rgba(61,214,140,.03);border:1px solid rgba(61,214,140,.1);padding:1.2rem 1.4rem;position:relative;transition:all .25s;cursor:default}
+    .m26-card:hover{border-color:rgba(61,214,140,.3);background:rgba(61,214,140,.06);transform:translateY(-2px)}
+        .m26-card[data-hidden="true"]{display:none}
+    .m26-badge{font-family:'Zen Kaku Gothic New',sans-serif;font-size:.54rem;letter-spacing:.13em;text-transform:uppercase;padding:.16rem .6rem;border-radius:99px;display:inline-block;margin-bottom:.5rem}
+    .m26-badge.new{background:rgba(61,214,140,.15);color:#6ee7b7}
+    .m26-badge.ongoing{background:rgba(79,195,247,.15);color:#7dd3fc}
+    .m26-badge.upcoming{background:rgba(251,146,60,.15);color:#fdba74}
+    .m26-badge.hot{background:rgba(224,82,82,.15);color:#f08080}
+    .m26-title{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:700;font-size:.9rem;color:#fff;margin-bottom:.35rem;line-height:1.3}
+    .m26-desc{font-size:.76rem;line-height:1.7;color:var(--muted)}
+    .m26-meta{margin-top:.5rem;font-size:.63rem;color:rgba(255,255,255,.28);font-family:'Zen Kaku Gothic New',sans-serif;display:flex;gap:.8rem;flex-wrap:wrap}
+
+    /* ── DONGHUA 2026 ── */
+    #donghua2026{background:#0f0a1a;padding:5rem 3rem;position:relative;overflow:hidden}
+    #donghua2026::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 50% 40% at 20% 60%,rgba(224,82,82,.05) 0%,transparent 70%);pointer-events:none}
+    #donghua2026::after{content:'动画';position:absolute;top:-1rem;right:-1rem;font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;font-size:clamp(6rem,14vw,12rem);color:rgba(224,82,82,.04);line-height:1;pointer-events:none;user-select:none}
+    .dh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1.1rem;position:relative;z-index:2}
+    .dh-card{background:rgba(224,82,82,.03);border:1px solid rgba(224,82,82,.1);padding:1.2rem 1.4rem;position:relative;transition:all .25s;cursor:default}
+    .dh-card:hover{border-color:rgba(224,82,82,.3);background:rgba(224,82,82,.06);transform:translateY(-2px)}
+    .dh-badge{font-family:'Zen Kaku Gothic New',sans-serif;font-size:.54rem;letter-spacing:.13em;text-transform:uppercase;padding:.16rem .6rem;border-radius:99px;display:inline-block;margin-bottom:.5rem}
+    .dh-badge.new{background:rgba(61,214,140,.15);color:#6ee7b7}
+    .dh-badge.ongoing{background:rgba(224,82,82,.15);color:#f08080}
+    .dh-badge.upcoming{background:rgba(251,146,60,.15);color:#fdba74}
+    .dh-title{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:700;font-size:.9rem;color:#fff;margin-bottom:.35rem;line-height:1.3}
+    .dh-desc{font-size:.76rem;line-height:1.7;color:var(--muted)}
+    .dh-meta{margin-top:.5rem;font-size:.63rem;color:rgba(255,255,255,.28);font-family:'Zen Kaku Gothic New',sans-serif;display:flex;gap:.8rem;flex-wrap:wrap}
+
+    /* ── UPCOMING ── */
+    #upcoming{background:#080b14;padding:5rem 3rem;position:relative;overflow:hidden}
+    #upcoming::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 50% at 50% 50%,rgba(167,139,250,.06) 0%,transparent 70%);pointer-events:none}
+    #upcoming::after{content:'UPCOMING';position:absolute;bottom:-2rem;right:-2rem;font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;font-size:clamp(4rem,10vw,9rem);color:rgba(167,139,250,.03);line-height:1;pointer-events:none;user-select:none;white-space:nowrap}
+    .up-year-group{margin-bottom:3.5rem;position:relative;z-index:2}
+    .up-year-label{display:flex;align-items:center;gap:1.2rem;margin-bottom:1.5rem}
+    .up-year-num{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;font-size:2.5rem;color:rgba(167,139,250,.55);line-height:1}
+    .up-year-line{flex:1;height:1px;background:rgba(167,139,250,.15)}
+    .up-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem}
+    .up-card{background:rgba(167,139,250,.04);border:1px solid rgba(167,139,250,.1);padding:1.2rem 1.4rem;transition:all .25s;cursor:default}
+    .up-card:hover{border-color:rgba(167,139,250,.3);background:rgba(167,139,250,.08);transform:translateY(-2px)}
+    .up-badge{font-family:'Zen Kaku Gothic New',sans-serif;font-size:.54rem;letter-spacing:.13em;text-transform:uppercase;padding:.16rem .6rem;border-radius:99px;display:inline-block;margin-bottom:.5rem;margin-right:.3rem}
+    .up-badge.anime{background:rgba(167,139,250,.15);color:#c4b5fd}
+    .up-badge.manhwa{background:rgba(61,214,140,.15);color:#6ee7b7}
+    .up-badge.donghua{background:rgba(224,82,82,.15);color:#f08080}
+    .up-badge.ln{background:rgba(212,168,83,.15);color:#e4b860}
+    .up-badge.movie{background:rgba(79,195,247,.15);color:#7dd3fc}
+    .up-title{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:700;font-size:.9rem;color:#fff;margin-bottom:.25rem;line-height:1.3}
+    .up-window{font-size:.64rem;color:var(--purple);font-family:'Zen Kaku Gothic New',sans-serif;letter-spacing:.04em;margin-bottom:.3rem}
+    .up-desc{font-size:.75rem;line-height:1.68;color:var(--muted)}
+    .up-platform{font-size:.61rem;color:rgba(255,255,255,.24);font-family:'Zen Kaku Gothic New',sans-serif;margin-top:.35rem}
+
+    /* ── CONTACT ── */
+    #contact{min-height:55vh;background:linear-gradient(135deg,#0d0a1f 0%,#0a0e22 50%,#0c1128 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6rem 3rem;position:relative;overflow:hidden;text-align:center}
+    .contact-glow{position:absolute;width:700px;height:420px;border-radius:50%;background:radial-gradient(ellipse,rgba(124,106,247,.18) 0%,rgba(79,195,247,.08) 50%,transparent 75%);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
+    #contact h2{color:#fff;margin-bottom:1rem}
+    .contact-sub{font-size:.87rem;color:rgba(255,255,255,.45);margin-bottom:2.5rem;line-height:1.9}
+    .contact-ig{display:inline-flex;align-items:center;gap:.8rem;border:1px solid rgba(124,106,247,.5);padding:1rem 2.5rem;font-family:'Zen Kaku Gothic New',sans-serif;font-size:.88rem;letter-spacing:.1em;color:#fff;text-decoration:none;transition:background .3s,border-color .3s,box-shadow .3s;position:relative;z-index:2}
+    .contact-ig:hover{background:rgba(124,106,247,.15);border-color:var(--purple);box-shadow:0 0 32px rgba(124,106,247,.2)}
+
+    /* ── FOOTER ── */
+    footer{background:#06080b;padding:1.8rem 3rem;display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,.05)}
+    .footer-logo{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;font-size:.95rem;color:#fff;letter-spacing:.08em}
+    .footer-logo span{color:var(--red)}
+    .footer-text{font-size:.72rem;color:rgba(255,255,255,.24);letter-spacing:.05em}
+
+    /* ── ANIMATIONS ── */
+    .fade-in{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+    .fade-in.visible{opacity:1;transform:translateY(0)}
+
+    /* ── MOBILE ── */
+    @media(max-width:900px){
+      .nav-links{display:none}
+      .nav-burger{display:flex}
+      nav.scrolled{padding:.7rem 1.5rem}
+    }
+    @media(max-width:768px){
+      nav{padding:1rem 1.5rem}
+      #hero{grid-template-columns:1fr;padding:5.5rem 1.5rem 3rem;text-align:center}
+      .hero-desc{max-width:100%;margin:0 auto 2rem}
+      .hero-right{margin-top:2.5rem}
+      .hero-visual{width:240px;height:310px}
+      #about{grid-template-columns:1fr;padding:4.5rem 1.5rem}
+      .about-right{padding-left:0;margin-top:2rem}
+      #rekomen{padding:4rem 1.5rem}
+      .rec-grid{grid-template-columns:1fr}
+      .cgrid{grid-template-columns:repeat(2,1fr)}
+      #content,#contact{padding:4rem 1.5rem}
+      #jadwal{padding:4rem 1.5rem}
+      .schedule-grid{grid-template-columns:1fr}
+      .sch-card{flex-direction:column;gap:.5rem}
+      #manhwa2026,#donghua2026,#upcoming{padding:4rem 1.5rem}
+      .m26-grid,.dh-grid,.up-grid{grid-template-columns:1fr}
+      footer{flex-direction:column;gap:1rem;text-align:center}
+    }
+  /* ── SITES ── */
+#sites{
+  background:#0b1220;
+  padding:5rem 3rem;
+  position:relative;
+  overflow:hidden;
+}
+
+#sites::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:radial-gradient(
+    ellipse 60% 50% at 50% 0%,
+    rgba(79,195,247,.08) 0%,
+    transparent 70%
+  );
+  pointer-events:none;
+}
+
+.sites-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:1.2rem;
+  position:relative;
+  z-index:2;
+}
+
+.site-card{
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(255,255,255,.08);
+  padding:1.5rem;
+  transition:.25s;
+  border-radius:6px;
+}
+
+.site-card:hover{
+  transform:translateY(-4px);
+  border-color:rgba(79,195,247,.35);
+  background:rgba(79,195,247,.05);
+}
+
+.site-icon{
+  font-size:1.7rem;
+  margin-bottom:.8rem;
+}
+
+.site-title{
+  font-family:'Zen Kaku Gothic New',sans-serif;
+  font-weight:700;
+  font-size:1rem;
+  color:#fff;
+  margin-bottom:1rem;
+}
+
+.site-links{
+  display:flex;
+  flex-direction:column;
+  gap:.7rem;
+}
+
+.site-links a{
+  color:var(--cyan);
+  text-decoration:none;
+  font-size:.82rem;
+  transition:.2s;
+}
+
+.site-links a:hover{
+  color:#fff;
+  transform:translateX(4px);
+}
+  </style>
+</head>
+<body>
+
+<!-- ── SCROLL PROGRESS ── -->
+<div id="scroll-progress"><div id="scroll-progress-bar"></div></div>
+<!-- ── BACK TO TOP ── -->
+<button id="back-to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<!-- ── NAV ── -->
+<nav id="main-nav">
+  <a href="#hero" class="nav-logo">kosuke<span>.</span>sekai</a>
+  <ul class="nav-links">
+    <li><a href="#about" data-section="about">Tentang</a></li>
+    <li><a href="#rekomen" data-section="rekomen">Rekomendasi</a></li>
+    <li><a href="#content" data-section="content">Konten</a></li>
+    <li><a href="#jadwal" data-section="jadwal">Jadwal Spring</a></li>
+    <li><a href="#manhwa2026" data-section="manhwa2026">Manhwa 2026</a></li>
+    <li><a href="#donghua2026" data-section="donghua2026">Donghua 2026</a></li>
+    <li><a href="#upcoming" data-section="upcoming">Upcoming</a></li>
+  <li><a href="#sites" data-section="sites">Situs</a></li>
+    <li><a href="#contact" data-section="contact">Kontak</a></li>
+  </ul>
+  <button class="nav-burger" id="nav-burger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- ── MOBILE DRAWER ── -->
+<div class="nav-drawer" id="nav-drawer">
+  <a href="#about" data-section="about"><span class="drawer-dot" style="background:var(--purple)"></span>Tentang</a>
+  <a href="#rekomen" data-section="rekomen"><span class="drawer-dot" style="background:var(--gold)"></span>Rekomendasi</a>
+  <a href="#content" data-section="content"><span class="drawer-dot" style="background:var(--red)"></span>Konten</a>
+  <a href="#jadwal" data-section="jadwal"><span class="drawer-dot" style="background:var(--cyan)"></span>Jadwal Spring</a>
+  <a href="#manhwa2026" data-section="manhwa2026"><span class="drawer-dot" style="background:var(--green)"></span>Manhwa 2026</a>
+  <a href="#donghua2026" data-section="donghua2026"><span class="drawer-dot" style="background:var(--red)"></span>Donghua 2026</a>
+  <a href="#upcoming" data-section="upcoming"><span class="drawer-dot" style="background:var(--purple)"></span>Upcoming</a>
+  <a href="#sites" data-section="sites">
+  <span class="drawer-dot" style="background:var(--cyan)"></span>
+  Situs
+</a>
+  <a href="#contact" data-section="contact"><span class="drawer-dot" style="background:var(--cyan)"></span>Kontak</a>
+</div>
+
+<!-- ── HERO ── -->
+<section id="hero">
+  <div class="hero-left fade-in">
+    <div class="hero-tag">世界 — Sekai</div>
+    <h1>Dunia<br/>yang <span class="accent">Gak<br/>Ada Habisnya</span></h1>
+    <p class="hero-desc">Manhwa, Anime, Donghua, Light Novel — semua dibahas di sini. Cuma untuk bersenang-senang.</p>
+    <a href="https://instagram.com/kosuke.sekai" class="hero-cta" target="_blank">Kunjungi Instagram</a>
+  </div>
+  <div class="hero-right fade-in" style="transition-delay:.2s">
+    <div class="hero-visual">
+      <div class="card-float"><div class="card-label">Anime</div><div class="card-title">One Piece</div></div>
+      <div class="card-float"><div class="card-label">Donghua</div><div class="card-title">A Mortal's Journey to Immortality</div></div>
+      <div class="card-float"></div>
+    </div>
+  </div>
+  <div class="hero-bg-text">世界</div>
+</section>
+
+<!-- ── ABOUT ── -->
+<section id="about">
+  <div class="grid-deco"></div>
+  <div class="about-left fade-in">
+    <div class="stag blue">Tentang Akun Ini</div>
+    <h2>Cuma untuk<br/>Bersenang-senang</h2>
+    <p class="about-desc">kosuke.sekai bukan akun review formal. Ini tempat ngobrolin cerita-cerita yang bikin lupa waktu — tanpa pretensi, tanpa spoiler besar, hanya pure enjoyment.</p>
+  </div>
+  <div class="about-right fade-in" style="transition-delay:.2s">
+    <div class="acard"><div class="acard-icon">📖</div><h3>Manhwa & Manga</h3><p>Rekomendasi dan obrolan seputar panel-panel terbaik yang pernah ada.</p></div>
+    <div class="acard"><div class="acard-icon">🎌</div><h3>Anime</h3><p>Dari seasonal baru sampai hidden gem yang wajib ditonton.</p></div>
+    <div class="acard"><div class="acard-icon">🐉</div><h3>Donghua</h3><p>Animasi China yang masih jarang dieksplor, tapi kualitasnya gak main-main.</p></div>
+    <div class="acard"><div class="acard-icon">📚</div><h3>Light Novel</h3><p>Source material yang sering lebih seru dari adaptasinya.</p></div>
+  </div>
+</section>
+
+<!-- ── REKOMENDASI ── -->
+<section id="rekomen">
+  <div class="rekomen-header fade-in">
+    <div class="stag gold center">Pilihan Kosuke</div>
+    <h2 style="color:#fff">Rekomendasi<br/>Buat Lo</h2>
+  </div>
+  <div class="tab-bar fade-in">
+  <button class="tab-btn active" data-tab="manhwa">📖 Manhwa</button>
+  <button class="tab-btn" data-tab="manga">📘 Manga</button>
+  <button class="tab-btn" data-tab="manhua">🐲 Manhua</button>
+    <button class="tab-btn" data-tab="anime">🎌 Anime</button>
+    <button class="tab-btn" data-tab="donghua">🐉 Donghua</button>
+    <button class="tab-btn" data-tab="ln">📚 Light Novel</button>
+  </div>
+
+  <!-- Manhwa -->
+  <div class="tab-panel active" id="panel-manhwa">
+    <div class="genre-bar">
+      <button class="genre-btn active" data-genre="all">Semua</button>
+      <button class="genre-btn" data-genre="action">⚔️ Action</button>
+      <button class="genre-btn" data-genre="fantasy">🧙 Fantasy</button>
+      <button class="genre-btn" data-genre="romance">👑 Romance</button>
+      <button class="genre-btn" data-genre="school">🏫 School</button>
+      <button class="genre-btn" data-genre="thriller">🧠 Thriller</button>
+      <button class="genre-btn" data-genre="slice">💕 Romance Modern</button>
+    </div>
+    <div class="rec-grid" id="grid-manhwa"></div>
+  </div>
+  <!-- Manga -->
+<div class="tab-panel" id="panel-manga">
+  <div class="genre-bar">
+    <button class="genre-btn active" data-genre="all">Semua</button>
+    <button class="genre-btn" data-genre="action">⚔️ Action</button>
+    <button class="genre-btn" data-genre="fantasy">🧙 Fantasy</button>
+    <button class="genre-btn" data-genre="romance">💕 Romance</button>
+    <button class="genre-btn" data-genre="school">🏫 School</button>
+    <button class="genre-btn" data-genre="thriller">🧠 Thriller</button>
+  </div>
+  <div class="rec-grid" id="grid-manga"></div>
+</div>
+<!-- Manhua -->
+<div class="tab-panel" id="panel-manhua">
+  <div class="genre-bar">
+    <button class="genre-btn active" data-genre="all">Semua</button>
+    <button class="genre-btn" data-genre="cultivation">⚔️ Cultivation</button>
+    <button class="genre-btn" data-genre="xianxia">🧙 Xianxia</button>
+    <button class="genre-btn" data-genre="modern">🏫 Modern</button>
+    <button class="genre-btn" data-genre="romance">💕 Romance</button>
+    <button class="genre-btn" data-genre="action">🔥 Action</button>
+  </div>
+  <div class="rec-grid" id="grid-manhua"></div>
+</div>
+
+  <!-- Anime -->
+  <div class="tab-panel" id="panel-anime">
+    <div class="genre-bar">
+      <button class="genre-btn active" data-genre="all">Semua</button>
+      <button class="genre-btn" data-genre="action">⚔️ Action</button>
+      <button class="genre-btn" data-genre="fantasy">🧙 Fantasy/Isekai</button>
+      <button class="genre-btn" data-genre="romance">💕 Romance</button>
+      <button class="genre-btn" data-genre="school">🏫 School</button>
+      <button class="genre-btn" data-genre="thriller">🧠 Thriller</button>
+    </div>
+    <div class="rec-grid" id="grid-anime"></div>
+  </div>
+
+  <!-- Donghua -->
+  <div class="tab-panel" id="panel-donghua">
+    <div class="genre-bar">
+      <button class="genre-btn active" data-genre="all">Semua</button>
+      <button class="genre-btn" data-genre="cultivation">⚔️ Action/Cultivation</button>
+      <button class="genre-btn" data-genre="xianxia">🧙 Fantasy/Xianxia</button>
+      <button class="genre-btn" data-genre="legend">🏹 Legend/Novel Adapt</button>
+      <button class="genre-btn" data-genre="modern">🏫 Modern/Game</button>
+      <button class="genre-btn" data-genre="dark">🧠 Dark/Unique</button>
+      <button class="genre-btn" data-genre="romance">💕 Romance</button>
+    </div>
+    <div class="rec-grid" id="grid-donghua"></div>
+  </div>
+
+  <!-- Light Novel -->
+  <div class="tab-panel" id="panel-ln">
+    <div class="genre-bar">
+      <button class="genre-btn active" data-genre="all">Semua</button>
+      <button class="genre-btn" data-genre="action">⚔️ Action</button>
+      <button class="genre-btn" data-genre="romance">💕 Romance</button>
+      <button class="genre-btn" data-genre="isekai">🧙 Isekai/Fantasy</button>
+      <button class="genre-btn" data-genre="slice">🌿 Slice of Life</button>
+    </div>
+    <div class="rec-grid" id="grid-ln"></div>
+  </div>
+</section>
+
+<!-- ── CONTENT ── -->
+<!-- ── SITUS REKOMENDASI ── -->
+<section id="sites">
+  <div class="section-header fade-in">
+    <div class="stag cyan center">Official Platform</div>
+    <h2>Tempat Nonton &<br/>Baca Resmi</h2>
+    <p class="section-subtitle">
+      Support official release biar author & studio-nya tetap lanjut  🔥
+    </p>
+  </div>
+
+  <div class="sites-grid">
+
+    <!-- Anime -->
+    <div class="site-card fade-in">
+      <div class="site-icon">🎌</div>
+      <div class="site-title">Anime</div>
+      <div class="site-links">
+        <a href="https://www.crunchyroll.com" target="_blank">Crunchyroll</a>
+        <a href="https://www.netflix.com" target="_blank">Netflix</a>
+        <a href="https://www.bilibili.tv" target="_blank">Bstation</a>
+        <a href="https://www.youtube.com/@MuseAsia" target="_blank">Muse Asia</a>
+        <a href="https://www.youtube.com/@AniOneAsia" target="_blank">Ani-One</a>
+      </div>
+    </div>
+
+    <!-- Manhwa -->
+    <div class="site-card fade-in">
+      <div class="site-icon">📖</div>
+      <div class="site-title">Manhwa</div>
+      <div class="site-links">
+        <a href="https://www.webtoons.com" target="_blank">Webtoon</a>
+        <a href="https://tapas.io" target="_blank">Tapas</a>
+        <a href="https://www.tappytoon.com" target="_blank">Tappytoon</a>
+        <a href="https://page.kakao.com" target="_blank">KakaoPage</a>
+        <a href="https://www.lezhinus.com" target="_blank">Lezhin</a>
+      </div>
+    </div>
+
+    <!-- Manga -->
+    <div class="site-card fade-in">
+      <div class="site-icon">📘</div>
+      <div class="site-title">Manga</div>
+      <div class="site-links">
+        <a href="https://mangaplus.shueisha.co.jp" target="_blank">Manga Plus</a>
+        <a href="https://www.viz.com" target="_blank">Viz Media</a>
+        <a href="https://kodansha.us" target="_blank">Kodansha</a>
+        <a href="https://comic-walker.com" target="_blank">ComicWalker</a>
+      </div>
+    </div>
+
+    <!-- Manhua -->
+    <div class="site-card fade-in">
+      <div class="site-icon">🐉</div>
+      <div class="site-title">Manhua</div>
+      <div class="site-links">
+        <a href="https://www.bilibilicomics.com" target="_blank">Bilibili Comics</a>
+        <a href="https://ac.qq.com" target="_blank">Tencent Comics</a>
+        <a href="https://www.kuaikanmanhua.com" target="_blank">Kuaikan Manhua</a>
+      </div>
+    </div>
+
+    <!-- Light Novel -->
+    <div class="site-card fade-in">
+      <div class="site-icon">📚</div>
+      <div class="site-title">Light Novel</div>
+      <div class="site-links">
+        <a href="https://j-novel.club" target="_blank">J-Novel Club</a>
+        <a href="https://yenpress.com" target="_blank">Yen Press</a>
+        <a href="https://global.bookwalker.jp" target="_blank">BookWalker</a>
+        <a href="https://kadokawabooks.jp" target="_blank">Kadokawa</a>
+      </div>
+    </div>
+
+  </div>
+</section>
+<section id="content">
+  <div class="content-header fade-in">
+    <div class="stag red center">Yang Dibahas</div>
+    <h2 style="color:#fff">Semuanya Ada<br/>di Kosuke.Sekai</h2>
+  </div>
+  <div class="cgrid">
+    <div class="citem fade-in">
+      <div class="citem-bg" style="background-image:url('images/chungmyung.jpg');background-color:#1a1030"></div>
+      <div class="citem-overlay"></div>
+      <div class="ci-deco">📖</div>
+      <div class="citem-info">
+        <span class="ci-genre-tag">Manhwa</span>
+        <div class="ci-title">Return of the Mount Hua Sect</div>
+        <div class="ci-sub">Chung Myung · Action</div>
+      </div>
+    </div>
+    <div class="citem fade-in" style="transition-delay:.1s">
+      <div class="citem-bg" style="background-image:url('images/luffy.jpg');background-color:#0a1a2e"></div>
+      <div class="citem-overlay"></div>
+      <div class="ci-deco">🎌</div>
+      <div class="citem-info">
+        <span class="ci-genre-tag">Anime</span>
+        <div class="ci-title">One Piece</div>
+        <div class="ci-sub">Luffy · Action / Adventure</div>
+      </div>
+    </div>
+    <div class="citem fade-in" style="transition-delay:.2s">
+      <div class="citem-bg" style="background-image:url('images/wanglin.jpg');background-color:#0d1f10"></div>
+      <div class="citem-overlay"></div>
+      <div class="ci-deco">🐉</div>
+      <div class="citem-info">
+        <span class="ci-genre-tag">Donghua</span>
+        <div class="ci-title">Renegade Immortal</div>
+        <div class="ci-sub">Wang Lin · Cultivation</div>
+      </div>
+    </div>
+    <div class="citem fade-in" style="transition-delay:.3s">
+      <div class="citem-bg" style="background-image:url('images/rimuru.jpg');background-color:#0d1520"></div>
+      <div class="citem-overlay"></div>
+      <div class="ci-deco">📚</div>
+      <div class="citem-info">
+        <span class="ci-genre-tag">Light Novel</span>
+        <div class="ci-title">Tensei shitara Slime Datta Ken</div>
+        <div class="ci-sub">Rimuru · Isekai / Fantasy</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── JADWAL SPRING 2026 ── -->
+<section id="jadwal">
+  <div class="jadwal-header fade-in">
+    <div class="stag cyan center">Spring 2026 · April–Juni</div>
+    <h2>Jadwal Rilis<br/>Anime Spring 2026</h2>
+    <p class="jadwal-subtitle">Episode baru rilis mingguan · Filter per hari tayang · Data valid Mei 2026 🎌</p>
+  </div>
+  <div class="day-bar fade-in">
+    <button class="day-btn active" data-day="all">📅 Semua</button>
+    <button class="day-btn" data-day="thu">Kamis</button>
+    <button class="day-btn" data-day="fri">Jumat</button>
+    <button class="day-btn" data-day="sat">Sabtu</button>
+    <button class="day-btn" data-day="sun">Minggu</button>
+    <button class="day-btn" data-day="mon">Senin</button>
+    <button class="day-btn" data-day="tue">Selasa</button>
+    <button class="day-btn" data-day="wed">Rabu</button>
+  </div>
+  <div class="schedule-grid fade-in" id="schedule-grid"></div>
+</section>
+
+<!-- ── MANHWA 2026 ── -->
+<section id="manhwa2026">
+  <div class="section-header fade-in">
+    <div class="stag green center">Manhwa 2026</div>
+    <h2>Manhwa Ongoing &amp;<br/>Baru di 2026</h2>
+    <p class="section-subtitle">Chapter rilis mingguan · Update valid Maret–Mei 2026 📖</p>
+  </div>
+  <div class="m26-filter-bar fade-in">
+    <button class="m26-filter-btn active" data-filter="all">Semua</button>
+    <button class="m26-filter-btn" data-filter="new">🆕 Baru 2026</button>
+    <button class="m26-filter-btn" data-filter="ongoing">🔥 Ongoing Hot</button>
+    <button class="m26-filter-btn" data-filter="upcoming">⏳ Upcoming</button>
+  </div>
+  <div class="m26-grid fade-in" id="m26-grid"></div>
+</section>
+
+<!-- ── DONGHUA 2026 ── -->
+<section id="donghua2026">
+  <div class="section-header fade-in">
+    <div class="stag red center">Donghua 2026</div>
+    <h2>Donghua Ongoing &amp;<br/>Baru di 2026</h2>
+    <p class="section-subtitle">Series aktif rilis · Valid Maret–Mei 2026 🐉</p>
+  </div>
+  <div class="dh-grid fade-in" id="dh-grid"></div>
+</section>
+
+<!-- ── UPCOMING 2026–2028 ── -->
+<section id="upcoming">
+  <div class="section-header fade-in">
+    <div class="stag purple center">Coming Soon</div>
+    <h2>Upcoming<br/>2026 – 2028</h2>
+    <p class="section-subtitle">Confirmed &amp; Announced · Anime · Manhwa · Donghua 🗓️</p>
+  </div>
+  <div id="upcoming-content" style="position:relative;z-index:2"></div>
+</section>
+
+<!-- ── CONTACT ── -->
+<section id="contact">
+  <div class="contact-glow"></div>
+  <div class="stag purple center fade-in" style="justify-content:center">Find Us</div>
+  <h2 class="fade-in">Gabung di<br/>kosuke.sekai</h2>
+  <p class="contact-sub fade-in">Follow di Instagram untuk konten manhwa, anime,<br/>donghua, dan light novel setiap harinya.</p>
+  <a href="https://instagram.com/kosuke.sekai" class="contact-ig fade-in" target="_blank">📸 @kosuke.sekai</a>
+</section>
+
+<footer>
+  <div class="footer-logo">kosuke<span>.</span>sekai</div>
+  <div class="footer-text">Cuma untuk bersenang-senang · 世界</div>
+</footer>
+
+<script>
+  // ══════════════════════════════════════════
+  // DATA: REKOMENDASI
+  // ══════════════════════════════════════════
+  const DATA = {
+    manhwa: [
+      {title:"Nano Machine",genre:"action",desc:"Bocah lemah dapet nano tech → langsung jadi monster OP.",status:"Ongoing"},
+      {title:"Omniscient Reader",genre:"action",desc:"Dunia jadi novel yang dia baca. Dia satu-satunya yang tau semua plot.",status:"Ongoing"},
+      {title:"I'm the Max-Level Newbie",genre:"action",desc:"Pro player masuk dunia game nyata → auto jago dari awal.",status:"Ongoing"},
+      {title:"Solo Leveling",genre:"action",desc:"Dari hunter terlemah jadi dewa solo. No party, cuma dia.",status:"Completed"},
+      {title:"Return of the Mount Hua Sect",genre:"action",desc:"Master legendaris reinkarnasi → bangkitin sekte dari nol.",status:"Ongoing"},
+      {title:"The World After the Fall",genre:"action",desc:"Dunia hancur, dia nolak 'reset' dan milih jadi OP sendirian.",status:"Ongoing"},
+      {title:"Player Who Returned 10,000 Years Later",genre:"action",desc:"Balik dari neraka setelah 10.000 tahun → sekarang dia iblisnya.",status:"Ongoing"},
+      {title:"Return of the Mad Demon",genre:"action",desc:"Orang gila balik ke masa lalu. Tetap gila, tapi lebih kuat.",status:"Ongoing"},
+      {title:"Absolute Sword Sense",genre:"action",desc:"Bisa 'denger suara pedang' → cheat buat jadi pendekar OP.",status:"Ongoing"},
+      {title:"Legend of the Northern Blade",genre:"action",desc:"Anak pengkhianatan bangkit jadi legenda dingin.",status:"Ongoing"},
+      {title:"The Greatest Estate Developer",genre:"fantasy",desc:"Isekai jadi bangsawan miskin → bangun kerajaan pake otak + ngakak.",status:"Ongoing"},
+      {title:"SSS-Class Suicide Hunter",genre:"fantasy",desc:"Mati = reset + curi skill. Semakin mati, makin OP.",status:"Ongoing"},
+      {title:"Trash of the Count's Family",genre:"fantasy",desc:"Masuk novel jadi karakter sampingan → pengen santai tapi malah OP.",status:"Ongoing"},
+      {title:"The Beginning After the End",genre:"fantasy",desc:"Raja kuat reinkarnasi → hidup baru tapi tetap broken.",status:"Ongoing"},
+      {title:"Damn Reincarnation",genre:"fantasy",desc:"Reinkarnasi ke keluarga kuat → hidup kedua tanpa ampun.",status:"Ongoing"},
+      {title:"The Novel's Extra (Remake)",genre:"fantasy",desc:"Masuk cerita sendiri → jadi NPC tapi malah OP.",status:"Ongoing"},
+      {title:"A Returner's Magic Should Be Special",genre:"fantasy",desc:"Balik ke masa lalu buat selamatin dunia.",status:"Ongoing"},
+      {title:"Overgeared",genre:"fantasy",desc:"Noob jadi dewa item. Crafting = jalan ninja.",status:"Ongoing"},
+      {title:"Second Life Ranker",genre:"fantasy",desc:"Naik tower buat balas dendam saudara kembar.",status:"Ongoing"},
+      {title:"Kill the Hero",genre:"fantasy",desc:"Balik ke masa lalu buat bunuh 'hero' palsu.",status:"Completed"},
+      {title:"I'm the Queen in This Life",genre:"romance",desc:"Dikhianatin → rewind → sekarang dia yang mainin semua.",status:"Ongoing"},
+      {title:"How to Hide the Emperor's Child",genre:"romance",desc:"Cerai, ternyata hamil → sembunyiin anak dari kaisar.",status:"Ongoing"},
+      {title:"Who Made Me a Princess",genre:"romance",desc:"Reinkarnasi jadi putri yang bakal mati → harus cari kasih sayang.",status:"Completed"},
+      {title:"Death Is the Only Ending for the Villainess",genre:"romance",desc:"Jadi villain = semua ending mati. Harus survive.",status:"Completed"},
+      {title:"The Villainess Reverses the Hourglass",genre:"romance",desc:"Dapat kesempatan ulang → balas dendam elegan.",status:"Completed"},
+      {title:"Roxana",genre:"romance",desc:"Hidup di keluarga psikopat → dia jadi paling berbahaya.",status:"Completed"},
+      {title:"The Remarried Empress",genre:"romance",desc:"Dikhianatin raja → move on jadi ratu di tempat lain.",status:"Ongoing"},
+      {title:"The Reason Why Raeliana Ended Up at the Duke's Mansion",genre:"romance",desc:"Masuk novel → pura-pura nikah buat survive.",status:"Completed"},
+      {title:"The Villainess Lives Twice",genre:"romance",desc:"Strategi politik + balas dendam versi jenius.",status:"Completed"},
+      {title:"Lookism",genre:"school",desc:"Dua tubuh beda level → nunjukin realita sosial.",status:"Ongoing"},
+      {title:"Weak Hero",genre:"school",desc:"Lemah fisik, kuat otak → lawan preman pake strategi.",status:"Ongoing"},
+      {title:"Study Group",genre:"school",desc:"Mau belajar tapi sekolah isinya kriminal.",status:"Ongoing"},
+      {title:"True Beauty",genre:"school",desc:"Glow up pake makeup → hidup berubah total.",status:"Completed"},
+      {title:"Teenage Mercenary",genre:"school",desc:"Mantan tentara bayaran jadi anak sekolah.",status:"Ongoing"},
+      {title:"Wind Breaker",genre:"school",desc:"Balapan sepeda + persahabatan + geng.",status:"Ongoing"},
+      {title:"My School Life Pretending To Be a Worthless Person",genre:"school",desc:"Pura-pura lemah padahal OP.",status:"Ongoing"},
+      {title:"Reality Quest",genre:"school",desc:"Hidup jadi game → naik level di dunia nyata.",status:"Ongoing"},
+      {title:"Quest Supremacy",genre:"school",desc:"Sistem quest bikin dia naik rank di sekolah.",status:"Ongoing"},
+      {title:"Bastard",genre:"thriller",desc:"Anak psikopat hidup bareng ayah pembunuh.",status:"Completed"},
+      {title:"Sweet Home",genre:"thriller",desc:"Manusia berubah jadi monster sesuai keinginan terdalam.",status:"Completed"},
+      {title:"From Dreams to Freedom",genre:"thriller",desc:"Balas dendam lewat mimpi → makin gelap.",status:"Ongoing"},
+      {title:"Shotgun Boy",genre:"thriller",desc:"Dunia berubah jadi chaos, anak sekolah harus survive.",status:"Completed"},
+      {title:"Killstagram",genre:"thriller",desc:"Influencer jadi target pembunuh.",status:"Completed"},
+      {title:"The Guy Upstairs",genre:"thriller",desc:"Tetangga ternyata psikopat.",status:"Completed"},
+      {title:"A Business Proposal",genre:"slice",desc:"Blind date palsu malah jadi cinta beneran.",status:"Completed"},
+      {title:"Nevertheless",genre:"slice",desc:"Hubungan toxic tapi susah lepas.",status:"Completed"},
+      {title:"See You in My 19th Life",genre:"slice",desc:"Reinkarnasi terus tapi tetap ingat semua kehidupan.",status:"Completed"},
+      {title:"My ID is Gangnam Beauty",genre:"slice",desc:"Operasi plastik & struggle percaya diri.",status:"Completed"},
+      {title:"Cheese in the Trap",genre:"slice",desc:"Cowok red flag tapi bikin penasaran.",status:"Completed"},
+    ],
+    manga: [
+  {title:"Berserk",genre:"action",desc:"Dark fantasy paling legendaris. Brutal, depresif, masterpiece.",status:"Ongoing"},
+  {title:"Vagabond",genre:"action",desc:"Perjalanan Miyamoto Musashi jadi pendekar sejati.",status:"Hiatus"},
+  {title:"Kingdom",genre:"action",desc:"Perang skala besar + strategi gila.",status:"Ongoing"},
+  {title:"Sakamoto Days",genre:"action",desc:"Mantan assassin OP jadi bapak toko minimarket.",status:"Ongoing"},
+  {title:"Chainsaw Man",genre:"action",desc:"Absurd, brutal, chaotic.",status:"Ongoing"},
+  {title:"One Punch Man",genre:"action",desc:"Musuh mati sekali pukul, tapi hidup tetap kosong.",status:"Ongoing"},
+  {title:"Frieren",genre:"fantasy",desc:"Elf mage hidup setelah party hero selesai.",status:"Ongoing"},
+  {title:"Dungeon Meshi",genre:"fantasy",desc:"Masak monster di dungeon ternyata peak fiction.",status:"Completed"},
+  {title:"Made in Abyss",genre:"fantasy",desc:"Adventure indah tapi traumatis.",status:"Ongoing"},
+  {title:"Blue Box",genre:"romance",desc:"Romance + badminton yang adem banget.",status:"Ongoing"},
+  {title:"Kaguya-sama",genre:"romance",desc:"Perang cinta paling lucu.",status:"Completed"},
+  {title:"Ao Haru Ride",genre:"romance",desc:"Romance sekolah klasik tapi berasa.",status:"Completed"},
+  {title:"Horimiya",genre:"school",desc:"Pasangan paling wholesome.",status:"Completed"},
+  {title:"Blue Period",genre:"school",desc:"Anak nakal masuk dunia seni.",status:"Ongoing"},
+  {title:"Tomodachi Game",genre:"thriller",desc:"Permainan psikologi + betrayal.",status:"Ongoing"},
+  {title:"Monster",genre:"thriller",desc:"Dokter vs monster manusia.",status:"Completed"},
+],
+manhua: [
+  {title:"Magic Emperor",genre:"cultivation",desc:"Demon emperor reinkarnasi jadi pelayan. Manipulatif & overpower.",status:"Ongoing"},
+  {title:"Martial Peak",genre:"cultivation",desc:"Naik level tanpa habis. Chapter ribuan.",status:"Ongoing"},
+  {title:"Apotheosis",genre:"cultivation",desc:"Budak jadi dewa.",status:"Ongoing"},
+  {title:"Yuan Zun",genre:"cultivation",desc:"Pangeran jatuh bangkit lagi lewat cultivation.",status:"Ongoing"},
+  {title:"Top Tier Providence",genre:"xianxia",desc:"MC takut mati jadi latihan sembunyi-sembunyi sampai OP.",status:"Ongoing"},
+  {title:"I Am the Fated Villain",genre:"xianxia",desc:"Villain manipulatif paling savage.",status:"Ongoing"},
+  {title:"I'm an Evil God",genre:"xianxia",desc:"Travel antar dunia + sistem cultivation unik.",status:"Ongoing"},
+  {title:"Release That Witch",genre:"modern",desc:"Bangun kerajaan pakai ilmu modern.",status:"Completed"},
+  {title:"Spare Me, Great Lord!",genre:"modern",desc:"Comedy cultivation absurd tapi seru.",status:"Completed"},
+  {title:"My Wife Is Actually the Empress?",genre:"romance",desc:"Nikah santai ternyata istrinya penguasa.",status:"Ongoing"},
+  {title:"My Female Apprentices Are All Future Bigshots",genre:"romance",desc:"Guru santai, muridnya monster semua.",status:"Ongoing"},
+  {title:"All Hail the Sect Leader",genre:"action",desc:"Bangun sekte weakest jadi terkuat.",status:"Ongoing"},
+  {title:"Global Martial Arts",genre:"action",desc:"Dunia modern + martial arts ranking.",status:"Ongoing"},
+  {title:"Logging 10,000 Years into the Future",genre:"action",desc:"MC lihat masa depan dan jadi broken.",status:"Ongoing"},
+],
+    anime: [
+      {title:"One Piece",genre:"action",desc:"Bajak laut + dunia luas banget.",status:"Ongoing"},
+      {title:"Naruto",genre:"action",desc:"Ninja dari nol jadi legenda.",status:"Completed"},
+      {title:"Bleach",genre:"action",desc:"Shinigami vs hollow.",status:"Ongoing"},
+      {title:"Dragon Ball",genre:"action",desc:"Power level makin gak masuk akal.",status:"Ongoing"},
+      {title:"Hunter x Hunter",genre:"action",desc:"Strategi > kekuatan.",status:"Hiatus"},
+      {title:"Attack on Titan",genre:"action",desc:"Plot twist brutal.",status:"Completed"},
+      {title:"Jujutsu Kaisen",genre:"action",desc:"Fight cepat + animasi top.",status:"Ongoing"},
+      {title:"Demon Slayer",genre:"action",desc:"Visual dewa.",status:"Ongoing"},
+      {title:"Chainsaw Man",genre:"action",desc:"Brutal & absurd.",status:"Ongoing"},
+      {title:"Vinland Saga",genre:"action",desc:"Dari dendam ke filosofi.",status:"Ongoing"},
+      {title:"Solo Leveling",genre:"action",desc:"MC dari noob jadi dewa.",status:"Ongoing"},
+      {title:"Fire Force",genre:"action",desc:"Pemadam vs manusia api.",status:"Ongoing"},
+      {title:"Re:Zero",genre:"fantasy",desc:"Mati = reset tapi trauma real.",status:"Ongoing"},
+      {title:"Mushoku Tensei",genre:"fantasy",desc:"Isekai paling serius.",status:"Ongoing"},
+      {title:"That Time I Got Reincarnated as a Slime",genre:"fantasy",desc:"Slime jadi raja.",status:"Ongoing"},
+      {title:"Overlord",genre:"fantasy",desc:"MC villain OP, dominasi dunia.",status:"Ongoing"},
+      {title:"Sword Art Online",genre:"fantasy",desc:"Game jadi hidup mati.",status:"Ongoing"},
+      {title:"No Game No Life",genre:"fantasy",desc:"Dunia game total.",status:"Hiatus"},
+      {title:"Konosuba",genre:"fantasy",desc:"Isekai kocak.",status:"Ongoing"},
+      {title:"The Eminence in Shadow",genre:"fantasy",desc:"MC pura-pura edgy.",status:"Ongoing"},
+      {title:"Campfire Cooking in Another World",genre:"fantasy",desc:"Masak di dunia lain + summon makhluk OP.",status:"Ongoing"},
+      {title:"Restaurant to Another World",genre:"fantasy",desc:"Restoran dunia nyata buka ke dunia fantasy.",status:"Completed"},
+      {title:"Parallel World Pharmacy",genre:"fantasy",desc:"Dunia lain tapi fokus obat & kesehatan.",status:"Completed"},
+      {title:"How a Realist Hero Rebuilt the Kingdom",genre:"fantasy",desc:"Bangun kerajaan pakai otak, bukan pedang.",status:"Completed"},
+      {title:"Arifureta",genre:"fantasy",desc:"Dikhianati → jadi edgy OP.",status:"Ongoing"},
+      {title:"Kaguya-sama: Love is War",genre:"romance",desc:"Cinta jadi perang.",status:"Completed"},
+      {title:"Horimiya",genre:"romance",desc:"Simple & hangat.",status:"Completed"},
+      {title:"Your Lie in April",genre:"romance",desc:"Sedih + musik.",status:"Completed"},
+      {title:"Toradora!",genre:"romance",desc:"Fake jadi real.",status:"Completed"},
+      {title:"Oregairu",genre:"romance",desc:"Realistis.",status:"Completed"},
+      {title:"Clannad",genre:"romance",desc:"Emotional damage.",status:"Completed"},
+      {title:"My Dress-Up Darling",genre:"romance",desc:"Cosplay + manis.",status:"Ongoing"},
+      {title:"The Angel Next Door Spoils Me Rotten",genre:"romance",desc:"Tetangga perfect.",status:"Ongoing"},
+      {title:"Classroom of the Elite",genre:"school",desc:"Psikologi sosial + strategi.",status:"Ongoing"},
+      {title:"Blue Lock",genre:"school",desc:"Sepak bola ekstrem.",status:"Ongoing"},
+      {title:"Haikyuu!!",genre:"school",desc:"Voli + semangat.",status:"Completed"},
+      {title:"My Hero Academia",genre:"school",desc:"Superhero + sekolah.",status:"Ongoing"},
+      {title:"Assassination Classroom",genre:"school",desc:"Bunuh guru alien.",status:"Completed"},
+      {title:"Saiki Kusuo no Psi-nan",genre:"school",desc:"ESPer yang pengen hidup normal.",status:"Completed"},
+      {title:"Death Note",genre:"thriller",desc:"Perang otak dewa vs manusia.",status:"Completed"},
+      {title:"Monster",genre:"thriller",desc:"Dokter vs psikopat jenius.",status:"Completed"},
+      {title:"Steins;Gate",genre:"thriller",desc:"Time travel + konsekuensi.",status:"Completed"},
+      {title:"Erased",genre:"thriller",desc:"Balik ke masa lalu buat cegah pembunuhan.",status:"Completed"},
+      {title:"Parasyte",genre:"thriller",desc:"Parasit alien masuk ke manusia.",status:"Completed"},
+      {title:"Psycho-Pass",genre:"thriller",desc:"Sci-fi + kriminal + moral.",status:"Ongoing"},
+    ],
+        donghua: [
+      {title:"Battle Through the Heavens",genre:"cultivation",desc:"Jenius jatuh jadi lemah, lalu comeback jadi OP buat balas hinaan.",status:"Ongoing"},
+      {title:"Perfect World",genre:"cultivation",desc:"Bocah kecil tapi kekuatannya di luar nalar. Dari kecil udah monster.",status:"Ongoing"},
+      {title:"Swallowed Star",genre:"cultivation",desc:"Dunia hancur, manusia lawan monster. MC grind jadi super kuat.",status:"Ongoing"},
+      {title:"Renegade Immortal",genre:"cultivation",desc:"Jalan kultivasi kejam. MC makin dingin demi jadi abadi.",status:"Ongoing"},
+      {title:"Martial Peak",genre:"cultivation",desc:"Dari murid biasa ke puncak dunia bela diri. Progression murni.",status:"Ongoing"},
+      {title:"Apotheosis",genre:"cultivation",desc:"Budak jadi dewa. Level up brutal tanpa ampun.",status:"Ongoing"},
+      {title:"Against the Gods",genre:"cultivation",desc:"MC OP + banyak cewek + balas dendam. Full power fantasy.",status:"Ongoing"},
+      {title:"Peerless Battle Spirit",genre:"cultivation",desc:"Dunia nilai orang dari spirit. MC punya cheat buat jadi top.",status:"Ongoing"},
+      {title:"Martial Master",genre:"cultivation",desc:"Reinkarnasi master → balas dendam + naik level lagi.",status:"Ongoing"},
+      {title:"Supreme God Emperor",genre:"cultivation",desc:"Dewa jatuh, bangkit lagi dari nol jadi penguasa.",status:"Ongoing"},
+      {title:"Shrouding the Heavens",genre:"xianxia",desc:"Dunia misterius + kultivasi. Lore dalam, vibes berat.",status:"Ongoing"},
+      {title:"A Mortal's Journey to Immortality",genre:"xianxia",desc:"Dari manusia biasa → jadi immortal pelan tapi realistis.",status:"Ongoing"},
+      {title:"Stellar Transformation",genre:"xianxia",desc:"Latihan keras buat nembus batas manusia ke level dewa.",status:"Ongoing"},
+      {title:"100,000 Years of Refining Qi",genre:"xianxia",desc:"MC stuck di level rendah tapi malah jadi overpowered.",status:"Ongoing"},
+      {title:"Azure Legacy",genre:"xianxia",desc:"Warisan kekuatan kuno jadi kunci naik level.",status:"Ongoing"},
+      {title:"Soul Land",genre:"legend",desc:"Dunia spirit. MC dari nol jadi legenda.",status:"Ongoing"},
+      {title:"Soul Land 2",genre:"legend",desc:"Lanjutan generasi baru, sistem kekuatan makin kompleks.",status:"Ongoing"},
+      {title:"Throne of Seal",genre:"legend",desc:"Ksatria lawan iblis demi lindungi dunia.",status:"Ongoing"},
+      {title:"Jade Dynasty",genre:"legend",desc:"Kultivasi + konflik moral. MC di antara baik & jahat.",status:"Ongoing"},
+      {title:"The Great Ruler",genre:"legend",desc:"Dunia besar penuh genius. MC harus bersaing di puncak.",status:"Ongoing"},
+      {title:"Wu Dong Qian Kun",genre:"legend",desc:"Anak lemah dapet artefak → naik jadi kuat.",status:"Ongoing"},
+      {title:"Tales of Demons and Gods",genre:"legend",desc:"Reinkarnasi buat ubah masa depan.",status:"Ongoing"},
+      {title:"Magic Chef of Fire and Ice",genre:"legend",desc:"Masak + magic + petualangan. Unik tapi OP juga.",status:"Completed"},
+      {title:"The Ravages of Time",genre:"legend",desc:"Strategi perang + sejarah. Lebih ke otak daripada power.",status:"Ongoing"},
+      {title:"Purple River",genre:"legend",desc:"Politik, perang, dan pengkhianatan antar kerajaan.",status:"Completed"},
+      {title:"The King's Avatar",genre:"modern",desc:"Pro player comeback dari nol. Skill > segalanya.",status:"Completed"},
+      {title:"Full-Time Magister",genre:"modern",desc:"Dunia modern tapi ada sihir. MC punya elemen ganda.",status:"Ongoing"},
+      {title:"Link Click",genre:"modern",desc:"Masuk ke foto → ubah masa lalu. Tapi efeknya bahaya.",status:"Ongoing"},
+      {title:"The Rich Player",genre:"modern",desc:"Jadi sultan di game. Uang = kekuatan.",status:"Ongoing"},
+      {title:"Urban Miracle Doctor",genre:"modern",desc:"Dokter jenius dengan skill hampir supernatural.",status:"Ongoing"},
+      {title:"Fog Hill of Five Elements",genre:"dark",desc:"Animasi gila + pertarungan elemen super smooth.",status:"Ongoing"},
+      {title:"Scissor Seven",genre:"dark",desc:"Pembunuh kocak tapi ternyata dalam.",status:"Ongoing"},
+      {title:"Thousand Autumns",genre:"dark",desc:"Martial arts + politik sekte.",status:"Completed"},
+      {title:"Xi Xing Ji",genre:"dark",desc:"Adaptasi Journey to the West versi lebih dark.",status:"Ongoing"},
+      {title:"A Moment but Forever",genre:"romance",desc:"Cinta lintas waktu yang bittersweet.",status:"Completed"},
+      {title:"Love in Silent Water",genre:"romance",desc:"Romance tenang tapi penuh emosi.",status:"Completed"},
+      {title:"Lost on Journey",genre:"romance",desc:"Perjalanan hidup + hubungan yang berkembang.",status:"Completed"},
+    ],
+    ln: [
+      {title:"86 Eighty-Six",genre:"action",desc:"Perang mecha + diskriminasi, emosional banget.",status:"Completed"},
+      {title:"Sword Art Online",genre:"action",desc:"Game jadi hidup mati.",status:"Ongoing"},
+      {title:"Overlord",genre:"action",desc:"MC villain OP, dominasi dunia.",status:"Ongoing"},
+      {title:"Arifureta",genre:"action",desc:"Dari lemah → brutal OP.",status:"Completed"},
+      {title:"Kage no Jitsuryokusha ni Naritakute!",genre:"action",desc:"Shadow boss pura-pura… malah kejadian.",status:"Ongoing"},
+      {title:"Toaru Majutsu no Index",genre:"action",desc:"Sihir vs sains chaos.",status:"Ongoing"},
+      {title:"Mahouka Koukou no Rettousei",genre:"action",desc:"MC jenius overpower.",status:"Completed"},
+      {title:"Re:Zero",genre:"action",desc:"Mati → reset, mental hancur.",status:"Ongoing"},
+      {title:"Grimgar of Fantasy and Ash",genre:"action",desc:"Isekai realistis, berat.",status:"Ongoing"},
+      {title:"Fate/Zero",genre:"action",desc:"Battle royale brutal.",status:"Completed"},
+      {title:"Otonari no Tenshi-sama",genre:"romance",desc:"Tetangga angel → manis parah.",status:"Ongoing"},
+      {title:"Gimai Seikatsu",genre:"romance",desc:"Saudara tiri → pelan tapi dalem.",status:"Ongoing"},
+      {title:"Toradora!",genre:"romance",desc:"Fake → real love.",status:"Completed"},
+      {title:"Golden Time",genre:"romance",desc:"Cinta kampus + drama.",status:"Completed"},
+      {title:"Yahari Ore no Seishun",genre:"romance",desc:"Realistis + pahit.",status:"Completed"},
+      {title:"Seishun Buta Yarou Series",genre:"romance",desc:"Romance + fenomena aneh.",status:"Ongoing"},
+      {title:"Hige wo Soru.",genre:"romance",desc:"Dewasa & sensitif.",status:"Completed"},
+      {title:"Mamahaha no Tsurego ga Motokano datta",genre:"romance",desc:"Mantan jadi keluarga.",status:"Completed"},
+      {title:"Saekano",genre:"romance",desc:"Otaku + cinta.",status:"Completed"},
+      {title:"Date A Live",genre:"romance",desc:"Kencan buat selamatin dunia.",status:"Completed"},
+      {title:"Mushoku Tensei",genre:"isekai",desc:"Isekai terbaik.",status:"Completed"},
+      {title:"Re:Zero",genre:"isekai",desc:"Loop kematian.",status:"Ongoing"},
+      {title:"Overlord",genre:"isekai",desc:"Raja undead OP.",status:"Ongoing"},
+      {title:"No Game No Life",genre:"isekai",desc:"Dunia game total.",status:"Hiatus"},
+      {title:"Tensei shitara Slime Datta Ken",genre:"isekai",desc:"Bangun kerajaan.",status:"Ongoing"},
+      {title:"Tate no Yuusha no Nariagari",genre:"isekai",desc:"Dari dibenci → bangkit.",status:"Ongoing"},
+      {title:"Tsuki ga Michibiku Isekai Douchuu",genre:"isekai",desc:"Dibuang dewi.",status:"Ongoing"},
+      {title:"Death March",genre:"isekai",desc:"Santai OP.",status:"Ongoing"},
+      {title:"Isekai wa Smartphone to Tomo ni",genre:"isekai",desc:"Harem OP.",status:"Ongoing"},
+      {title:"Hyouka",genre:"slice",desc:"Anak mager dipaksa mikir misteri receh, malah jadi seru.",status:"Ongoing"},
+      {title:"Gimai Seikatsu",genre:"slice",desc:"Tinggal bareng saudara tiri → awkward tapi pelan-pelan nyaman.",status:"Ongoing"},
+      {title:"Adachi to Shimamura",genre:"slice",desc:"Dua cewek awkward, hubungan pelan tapi berasa.",status:"Completed"},
+      {title:"Toradora!",genre:"slice",desc:"Dua orang sama-sama ribet, pura-pura deket malah jadi beneran.",status:"Completed"},
+      {title:"Golden Time",genre:"slice",desc:"Cinta kampus + masa lalu yang bikin ribet.",status:"Completed"},
+      {title:"Bottom-tier Character Tomozaki-kun",genre:"slice",desc:"Hidup dianggap game, belajar jadi 'pro player' di dunia nyata.",status:"Ongoing"},
+      {title:"Yahari Ore no Seishun",genre:"slice",desc:"MC sinis bantu masalah orang, tapi hidupnya sendiri berantakan.",status:"Completed"},
+      {title:"Seishun Buta Yarou Series",genre:"slice",desc:"Masalah remaja + fenomena aneh, tapi dalem banget.",status:"Ongoing"},
+      {title:"Chitose-kun wa Ramune Bin no Naka",genre:"slice",desc:"Anak populer ternyata punya sisi realistis & gak fake.",status:"Ongoing"},
+    ]
+  };
+
+  // ══════════════════════════════════════════
+  // DATA: JADWAL SPRING 2026
+  // ══════════════════════════════════════════
+  const SPRING_SCHEDULE = [
+    {title:"Re:ZERO Season 4",day:"thu",type:"sequel",premiere:"2026-04-08",totalEpisodes:19,platform:"Crunchyroll",desc:"Subaru masuk Auguria Desert & Pleiades Watchtower. Arc terberat yang fans nantiin sejak S2."},
+    {title:"Witch Hat Atelier",day:"thu",type:"new",premiere:"2026-04-06",totalEpisodes:13,platform:"Crunchyroll",desc:"Gadis biasa jadi murid penyihir. Fantasy paling dinantiin spring 2026 — manganya masterpiece."},
+    {title:"Daemons of the Shadow Realm",day:"thu",type:"new",premiere:"2026-04-04",totalEpisodes:24,platform:"Crunchyroll",desc:"Adaptasi manga Bones Film. Dua saudara berpisah, bersatu lagi rebut warisan & selamatkan dunia."},
+    {title:"Classroom of the Elite S4",day:"thu",type:"sequel",premiere:"2026-04-01",totalEpisodes:16,platform:"Crunchyroll",desc:"Ayanokouji lanjut perang psikologis di kelas elite. Second Year, First Semester."},
+    {title:"LIAR GAME",day:"thu",type:"new",premiere:"2026-04-06",totalEpisodes:12,platform:"Crunchyroll",desc:"Adaptasi manga thriller legendaris. Fujisawa Nao terseret permainan penipuan berhadiah jutaan."},
+    {title:"Dorohedoro Season 2",day:"fri",type:"sequel",premiere:"2026-04-01",totalEpisodes:11,platform:"Crunchyroll / Netflix",desc:"Caiman masih nyari siapa penyihir yang ubah kepalanya jadi kadal. Dunia chaotic makin dalam."},
+    {title:"MARRIAGETOXIN",day:"fri",type:"new",premiere:"2026-04-07",totalEpisodes:12,platform:"Crunchyroll",desc:"Pembunuh bayaran terpaksa jadi pelindung pengantin yang jadi target. Aksi + komedi absurd."},
+    {title:"The Beginning After the End S2",day:"fri",type:"sequel",premiere:"2026-04-11",totalEpisodes:12,platform:"Crunchyroll",desc:"Arthur Leywin lanjut petualangannya. Adaptasi manhwa isekai paling hype tahun ini."},
+    {title:"One Piece: Elbaph Arc",day:"sat",type:"continue",premiere:"2004-02-15",platform:"Crunchyroll / Netflix",desc:"Luffy & nakama akhirnya sampai Elbaph — pulau raksasa yang jadi bagian dari endgame One Piece."},
+    {title:"Dr. Stone: Science Future Part 3",day:"sat",type:"sequel",premiere:"2026-04-02",totalEpisodes:13,platform:"Crunchyroll",desc:"Senku lanjut misi saintifik di arc final. Penutup epik perjalanan Kingdom of Science."},
+    {title:"Akane-banashi",day:"sat",type:"new",premiere:"2026-04-12",totalEpisodes:12,platform:"Crunchyroll",desc:"Gadis muda kejar impian jadi rakugo master demi nama baik ayahnya. Drama seni Jepang klasik."},
+    {title:"That Time I Got Reincarnated as a Slime S4",day:"sun",type:"sequel",premiere:"2026-04-03",totalEpisodes:12,platform:"Crunchyroll",desc:"Rimuru lanjut bangun Tempest. Granville Rozzo & Demon Lord Leon mulai gerak. Nation-building makin kompleks."},
+    {title:"Agents of the Four Seasons: Dance of Spring",day:"sun",type:"new",premiere:"2026-03-28",totalEpisodes:14,platform:"Crunchyroll",desc:"Hinagiku, Agen Musim Semi, balik setelah 10 tahun buat perbaiki siklus musim. WIT Studio."},
+    {title:"Rooster Fighter",day:"sun",type:"new",premiere:"2026-04-06",totalEpisodes:12,platform:"Crunchyroll",desc:"Ayam jago melawan monster iblis. Sanzigen. Absurd abis tapi animasinya luar biasa."},
+    {title:"Welcome to Demon School, Iruma-kun S4",day:"mon",type:"sequel",premiere:"2026-04-04",totalEpisodes:24,platform:"Crunchyroll",desc:"Iruma lanjut petualangannya di sekolah iblis. Comedy isekai yang konsisten fun sejak S1."},
+    {title:"Ascendance of a Bookworm: Adopted Daughter",day:"mon",type:"sequel",totalEpisodes:12,premiere:"2026-04-04",platform:"Crunchyroll",desc:"Myne / Rozemyne lanjut misi literasi di dunia fantasi. Arc adopsi bangsawan paling ditunggu."},
+    {title:"The Angel Next Door Spoils Me Rotten S2",day:"mon",type:"sequel",totalEpisodes:12,premiere:"2026-04-03",platform:"Crunchyroll",desc:"Amane & Mahiru udah resmi pacaran. Daily life makin manis, jantung lo siap-siap."},
+    {title:"Wistoria: Wand and Sword S2",day:"tue",type:"sequel",premiere:"2026-04-15",totalEpisodes:12,platform:"Crunchyroll",desc:"Will Serfort lanjut buktiin diri di akademi sihir meski gak bisa magic. Action fantasy seru."},
+    {title:"Rent-A-Girlfriend Season 5",day:"tue",type:"sequel",premiere:"2026-04-08",totalEpisodes:12,platform:"Crunchyroll",desc:"Kazuya & Chizuru lanjut drama sewa-menyewa yang makin complicated. Rom-com klasik."},
+    {title:"I Made Friends with 2nd Prettiest Girl",day:"tue",type:"new",premiere:"2026-04-07",totalEpisodes:12,platform:"Crunchyroll",desc:"Rom-com sekolah ringan. MC berteman dengan cewek ranking 2 tercantik. Vibes santai."},
+    {title:"Frieren: Beyond Journey's End S2",day:"wed",type:"sequel",premiere:"2026-01-16",totalEpisodes:10,platform:"Crunchyroll",desc:"Lanjut dari Winter 2026. Frieren & party menuju ujian mage. Masih jalan sampai spring."},
+    {title:"Jujutsu Kaisen S3",day:"wed",type:"sequel",premiere:"2026-01-08",totalEpisodes:12,platform:"Crunchyroll",desc:"Lanjut dari Winter 2026. Culling Game arc — MAPPA brutal seperti biasa. Finale Mar 26."},
+  ];
+
+  // ══════════════════════════════════════════
+  // DATA: MANHWA 2026
+  // ══════════════════════════════════════════
+  const MANHWA_2026 = [
+    {title:"Solo Leveling: Ragnarok",status:"hot",genre:"Action / System",startDate:"2023 (lanjut 2026)",desc:"Sekuel resmi SL. Anak Sung Jinwoo, Suho, turun ke lapangan. Update sempat hiatus karena militer, diperkirakan balik Mei–Jun 2026."},
+    {title:"Return of the Demonic Instructor",status:"new",genre:"Action / Murim / Sci-Fi",startDate:"Jan 2026 · Webtoon",desc:"Murim ketemu invasi iblis dari luar angkasa. MC diculik jadi komandan iblis, balik 10 tahun ke belakang. Debut Webtoon 14 Jan 2026."},
+    {title:"The Tale of the Skeleton Messenger",status:"new",genre:"Dark Fantasy",startDate:"Jan 2026 · Webtoon",desc:"Twist gelap ala Frieren. Rilis Webtoon 14 Jan 2026. Vibe bittersweet unik."},
+    {title:"Be a Bad Boy",status:"new",genre:"Romance",startDate:"Feb 2026 · Naver",desc:"Dari kreator Surviving Romance x artist I Tamed My Ex-Husband's Mad Dog. Debut Naver 2 Feb 2026. English TBA."},
+    {title:"The Prince Doesn't Cry Over Onions",status:"new",genre:"Romance / Historical",startDate:"Des 2025 · Tapas",desc:"Pangeran dikutuk gak bisa ngerasain emosi kerja di restoran cewek baik hati. Segar banget vibesnya."},
+    {title:"Omniscient Reader's Viewpoint",status:"ongoing",genre:"Action / Fantasy",startDate:"Ongoing 2026",desc:"Salah satu manhwa terbaik sepanjang masa masih aktif rilis. Lore dalam, karakter kompleks."},
+    {title:"The Beginning After the End",status:"ongoing",genre:"Fantasy / Isekai",startDate:"Ongoing 2026",desc:"Lagi di arc paling intense. Versi manhwa udah sampai chapter yang bahkan melewati LN."},
+    {title:"Doom Breaker",status:"ongoing",genre:"Action / Regression",startDate:"Ongoing 2026",desc:"Deconstruction tower genre yang emosional. Gong-ja copy skill dengan cara mati. Gak ada manhwa sejenis ini."},
+    {title:"Pick Me Up: Infinite Gacha",status:"hot",genre:"Action / Game",startDate:"Ongoing 2026",desc:"Streamer tahu semua walkthrough apocalypse. MC shameless, kompeten, nganggep selamat dunia kayak speedrun."},
+    {title:"Return of the Mad Demon",status:"ongoing",genre:"Action / Murim",startDate:"Ongoing 2026",desc:"Orang gila balik ke masa lalu. Masih aktif rilis mingguan, arc makin panas."},
+    {title:"Nano Machine",status:"ongoing",genre:"Action / Murim",startDate:"Ongoing 2026",desc:"Nano tech + murim = absolute banger. Masih rilis rutin, fanbase gede banget."},
+    {title:"The Knight and Her Emperor",status:"upcoming",genre:"Romantasy / Action",startDate:"English print 2026",desc:"Ksatria perempuan + raja ambisius bersatu satukan kerajaan. Print edition dalam bahasa Inggris rilis 2026."},
+    {title:"What Does the Fox Say?",status:"upcoming",genre:"Yuri / Romance",startDate:"Aug 2026 · Yen Press",desc:"Manhwa yuri legendaris akhirnya dapat print release English dari Yen Press. Agustus 2026."},
+  ];
+
+  // ══════════════════════════════════════════
+  // DATA: DONGHUA 2026
+  // ══════════════════════════════════════════
+  const DONGHUA_2026 = [
+    {title:"Battle Through the Heavens",status:"ongoing",genre:"Cultivation / Action",platform:"iQIYI / WeTV",desc:"Arc 'Pure Lotus Demon Flame' aktif Maret 2026. Xiao Yan hadapi Soul Palace + Pure Lotus. Unreal Engine 5 animation."},
+    {title:"The Outcast (Hitori no Shita) S6",status:"ongoing",genre:"Modern / Martial Arts",platform:"Bilibili",desc:"Season 6 aktif Maret 2026. Feng Baobao, Zhang Chulan, Wang Ye kembali. Konflik antar faksi power."},
+    {title:"A Mortal's Journey to Immortality",status:"ongoing",genre:"Xianxia",platform:"Tencent / WeTV",desc:"Lanjut konsisten. Han Li pelan tapi pasti jadi immortal. Salah satu xianxia paling realistis."},
+    {title:"Tales of Herding Gods",status:"ongoing",genre:"Cultivation",platform:"iQIYI",desc:"Qin Mu bukan pahlawan suci yang naif. Ia diajari oleh penjahat dan ahli terkuat, menjadikannya karakter yang sangat cerdas, licik, namun setia kawan."},
+    {title:"Link Click (Shiguang Dailiren) S3",status:"ongoing",genre:"Modern / Mystery / Thriller",platform:"Bilibili",desc:"Lanjutan thriller foto time-travel terbaik. Cheng Xiaoshi & Lu Guang hadapi konsekuensi aksi mereka."},
+    {title:"Soul Land 2 (Douluo Dalu)",status:"ongoing",genre:"Fantasy / Legend",platform:"Tencent",desc:"Tang San & crew masih aktif rilis. Salah satu donghua paling panjang dan konsisten."},
+    {title:"The Sacred Ruins (Sheng Xu)",status:"new",genre:"Xianxia / Post-Apoc Fantasy",platform:"Tencent / WeTV",desc:"Donghua terbesar 2026 versi fans. 52 episode S1. Build Dream Animation. Novel fenomenal dari Chen Dong."},
+    {title:"Release That Witch (Fang Kai Na Ge Nu Wu)",status:"new",genre:"Isekai / Fantasy",platform:"Crunchyroll",desc:"Insinyur modern masuk tubuh pangeran di dunia pertengahan. Bangun industrialisasi lawan monster. Satu-satunya isekai donghua di Crunchyroll spring 2026."},
+    {title: "Against the Gods Season 2","status": "ongoing","genre": "Cultivation","platform": "iQIYI","desc": "Yun Che dikira tewas usai segel iblis jebol. Bertahan hidup pakai kekuatan Dewa Jahat."},
+    {title:"Fog Hill of Five Elements (Wu Shan Wu Xing)",status:"ongoing",genre:"Dark / Action",platform:"Bilibili",desc:"Lanjutan arc baru. Animasi paling artistik di dunia donghua. Elemen vs monster, visual gila."},
+    {title:"Fierce Blade in the Snow (Xue Zhong Han Dao Xing)",status:"upcoming",genre:"Wuxia / Action",platform:"Tencent",desc:"Xu Fengnian, pangeran turun ke jianghu. Sword fights stylish, karakter dalam. Late 2026."},
+    {title:"Deep Sea Embers",status:"upcoming",genre:"Horror / Sci-Fi / Mystery",platform:"Tencent",desc:"Dari penulis Lord of the Mysteries. Nuansa gelap & misteri dunia laut dalam. 2026–2027."},
+    {title:"Apotheosis S3",status:"ongoing",genre:"Cultivation",platform:"iQIYI",desc:"Lanjutan Luo Zheng dari budak jadi dewa."},
+  ];
+
+  // ══════════════════════════════════════════
+  // DATA: UPCOMING 2026–2028
+  // ══════════════════════════════════════════
+  const UPCOMING = {
+    "2026 — Summer (Jul–Sep)": [
+      {type:"anime",title:"Ghost in the Shell",window:"7 Juli 2026",platform:"TBA (Science SARU)",desc:"Adaptasi manga original Masamune Shirow. Motoko Kusanagi & Section 9 vs Puppet Master. Studio Dandadan. Paling hype summer 2026."},
+      {type:"anime",title:"Sekiro: No Defeat",window:"Summer 2026",platform:"TBA",desc:"Adaptasi game FromSoftware. Wolf, the one-armed wolf. Udah ada trailernya dan reaksi fans positif banget."},
+      {type:"anime",title:"Devil May Cry S2",window:"12 Mei 2026",platform:"Netflix",desc:"Dante balik. Action snack antara spring dan summer. Adi Shankar balik produseri."},
+      {type:"anime",title:"JoJo's Bizarre Adventure: Steel Ball Run",window:"2026 (Fall?)",platform:"Netflix",desc:"Balap kuda lintas Amerika abad 19. Johnny Joestar + Gyro Zeppeli. Konspirasi sampai presiden AS. JoJo part terbaik menurut banyak fans."},
+      {type:"anime",title:"Black Torch",window:"Summer 2026",platform:"TBA",desc:"Adaptasi baru. MC bisa komunikasi sama hewan + fusi dengan iblis kucing. Supernatural action."},
+      {type:"anime",title:"The Detective Is Already Dead S2",window:"Summer 2026",platform:"TBA",desc:"Kimizuka Kimihiko lanjut kasus misterius tanpa detektif legendaris Siesta. Light novel sequel."},
+    ],
+    "2026 — Fall (Okt–Des)": [
+      {type:"anime",title:"The Apothecary Diaries S3",window:"Oktober 2026",platform:"TBA",desc:"Maomao balik dengan kasus istana baru. Mini-sensation dari season lalu, fall 2026 lo udah kepesan."},
+      {type:"movie",title:"The Apothecary Diaries: The Movie",window:"Desember 2026",platform:"TBA",desc:"Film original setelah S3. Pertama kalinya franchise ini rilis di bioskop."},
+      {type:"anime",title:"Blue Box S2",window:"Fall 2026",platform:"TBA",desc:"Taiki & Chinatsu lanjut romance badminton yang manis. S1 jadi hidden gem terbaik 2025."},
+      {type:"anime",title:"Black Clover S2",window:"Late 2026",platform:"TBA",desc:"Comeback paling ditunggu. Setelah movie, Asta balik ke TV series. Udah dikonfirmasi."},
+      {type:"anime",title:"Dragon Ball Super: Beerus Special",window:"Late 2026",platform:"TBA",desc:"Special episode fokus Beerus. Hype tersendiri untuk Dragon Ball fans."},
+      {type:"anime",title:"Tokyo Revengers: War of the Three Titans",window:"2026",platform:"TBA",desc:"Arc final manga Tokyo Revengers. Penutup gang war yang udah lama dinantiin."},
+    ],
+    "2027 — TBA": [
+      {type:"anime",title:"Demon Slayer: Infinity Castle Arc (Film 2)",window:"2027",platform:"Bioskop",desc:"Kelanjutan film Infinity Castle. Arc paling brutal Demon Slayer — semua hashira vs Upper Moon."},
+      {type:"anime",title:"Kaiju No. 8 S2",window:"2027",platform:"TBA",desc:"Kafka Hibino lanjut perjuangannya. S1 langsung hit besar, S2 dikonfirmasi."},
+      {type:"anime",title:"Solo Leveling S3",window:"2027 (spekulasi)",platform:"Crunchyroll",desc:"S2 udah handle arc Monarchs. S3 diperkirakan cover arc final. Spekulasi berdasarkan pace adaptasi."},
+      {type:"anime",title:"Witch Hat Atelier S2",window:"2027 (TBA)",platform:"Crunchyroll",desc:"Kalau S1 spring 2026 sukses, S2 logikanya 2027. Manga masih ongoing dan makin bagus."},
+      {type:"manhwa",title:"The Beginning After the End (Anime)",window:"2026–2027",platform:"TBA",desc:"Manhwa sudah punya anime adaptasi Spring 2026. Versi S2 kemungkinan 2027 tergantung S1."},
+      {type:"anime",title:"Cyberpunk: Edgerunners S2",window:"2027 (belum konfirmasi)",platform:"Netflix",desc:"S1 jadi fenomena global. CD Projekt Red masih belum konfirmasi resmi tapi ada sinyal."},
+{type:"anime",title:"Frieren S3",window:"2027 resmi",platform:"Crunchyroll",desc:"S2 winter 2026.Oktober 2027. Manga masih jalan."},
+    ],
+    "2028 — TBA": [
+      {type:"anime",title:"Fullmetal Alchemist: Reboot",window:"2028 (rumor)",platform:"TBA",desc:"Isu reboot yang lebih setia ke manga. Masih spekulasi tapi terus beredar di komunitas."},
+      {type:"anime",title:"Attack on Titan: Extra Chapter",window:"TBA",platform:"TBA",desc:"Chapter ekstra manga belum diadaptasi. Mappa mungkin garap setelah proyek besar lain kelar."},
+    ],
+  };
+  
+  // ══════════════════════════════════════════
+  // RENDER: REKOMENDASI
+  // ══════════════════════════════════════════
+  const STATUS_COLOR = {Ongoing:"#1e8c5a",Completed:"#c0392b",Hiatus:"#9a7430"};
+
+  function buildRecCard(item) {
+    const sc = STATUS_COLOR[item.status] || "#888";
+    return `<div class="rec-card" data-genre="${item.genre}">
+      <span class="rc-genre ${item.genre}">${item.genre.charAt(0).toUpperCase()+item.genre.slice(1)}</span>
+      <div class="rc-status" style="color:${sc}">${item.status}</div>
+      <div class="rc-title">${item.title}</div>
+      <div class="rc-desc">${item.desc}</div>
+    </div>`;
+  }
+
+  function renderGrids() {
+    ['manhwa','manga','manhua','anime','donghua','ln'].forEach(key => {
+      const el = document.getElementById('grid-'+key);
+      if (el) el.innerHTML = DATA[key].map(buildRecCard).join('');
+    });
+  }
+
+// ══════════════════════════════════════════
+// AUTO EPISODE SYSTEM
+// ══════════════════════════════════════════
+
+function getEpisodeInfo(premiereDateStr, totalEpisodes = null) {
+
+  // tanggal premiere anime
+  const premiere = new Date(premiereDateStr);
+
+  // tanggal realtime sekarang
+  const today = new Date();
+
+  // 1 minggu
+  const msPerWeek = 7 * 24 * 60 * 60 * 1000;
+
+  // hitung berapa minggu sejak premiere
+  const weeksPassed = Math.floor(
+    (today - premiere) / msPerWeek
+  );
+
+  // belum tayang
+  if (weeksPassed < 0) {
+    return {
+      ep: 0,
+      label: 'Belum tayang'
+    };
+  }
+
+  // episode sekarang
+  let currentEp = weeksPassed + 1;
+
+  // kalau udah tamat
+  if (totalEpisodes && currentEp > totalEpisodes) {
+
+    currentEp = totalEpisodes;
+
+    return {
+      ep: currentEp,
+      label: `Finished · Ep ${currentEp}`
+    };
+  }
+
+  // next episode
+  const nextDate = new Date(
+    premiere.getTime() + (weeksPassed + 1) * msPerWeek
+  );
+
+  const nextStr = nextDate.toLocaleDateString('id-ID', {
+    day:'numeric',
+    month:'short'
+  });
+
+  return {
+    ep: currentEp,
+    label: `Ep ${currentEp} · Next: ${nextStr}`
+  };
+}
+  const DAY_LABELS = {
+    sun:{short:'MIN',full:'Minggu'},
+    mon:{short:'SEN',full:'Senin'},
+    tue:{short:'SEL',full:'Selasa'},
+    wed:{short:'RAB',full:'Rabu'},
+    thu:{short:'KAM',full:'Kamis'},
+    fri:{short:'JUM',full:'Jumat'},
+    sat:{short:'SAB',full:'Sabtu'},
+  };
+
+  function buildSchCard(item) {
+const epInfo = getEpisodeInfo(
+  item.premiere,
+  item.totalEpisodes
+);
+    const typeLabel = item.type === 'sequel' ? 'Sequel' : item.type === 'new' ? 'New' : 'Ongoing';
+    const premiereFormatted = new Date(item.premiere).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
+    return `<div class="sch-card day-${item.day}" data-day="${item.day}">
+      <div class="sch-day-badge">
+        <span class="day-label">${DAY_LABELS[item.day].short}</span>
+        <span class="day-num">${DAY_LABELS[item.day].full.slice(0,3)}</span>
+      </div>
+      <div class="sch-info">
+        <div class="sch-meta">
+          <span class="sch-type type-${item.type}">${typeLabel}</span>
+          <span class="sch-platform">${item.platform}</span>
+        </div>
+        <div class="sch-title">${item.title}</div>
+        <span class="sch-premiere">📅 Premiere: ${premiereFormatted} · ${epInfo.label}</span>
+        <div class="sch-desc">${item.desc}</div>
+      </div>
+    </div>`;
+  }
+
+  function renderSchedule() {
+    const grid = document.getElementById('schedule-grid');
+    if (!grid) return;
+    grid.innerHTML = SPRING_SCHEDULE.map(buildSchCard).join('');
+  }
+
+  // ══════════════════════════════════════════
+  // RENDER: MANHWA 2026
+  // ══════════════════════════════════════════
+  function renderManhwa2026() {
+    const grid = document.getElementById('m26-grid');
+    if (!grid) return;
+    grid.innerHTML = MANHWA_2026.map(item => `
+      <div class="m26-card" data-status="${item.status}">
+        <span class="m26-badge ${item.status}">${
+          item.status === 'new' ? '🆕 Baru 2026' :
+          item.status === 'hot' ? '🔥 Hot' :
+          item.status === 'upcoming' ? '⏳ Upcoming' : '📖 Ongoing'
+        }</span>
+        <div class="m26-title">${item.title}</div>
+        <div class="m26-desc">${item.desc}</div>
+        <div class="m26-meta">
+          <span>🎭 ${item.genre}</span>
+          <span>📅 ${item.startDate}</span>
+        </div>
+      </div>`
+    ).join('');
+  }
+
+  // ══════════════════════════════════════════
+  // RENDER: DONGHUA 2026
+  // ══════════════════════════════════════════
+  function renderDonghua2026() {
+    const grid = document.getElementById('dh-grid');
+    if (!grid) return;
+    grid.innerHTML = DONGHUA_2026.map(item => `
+      <div class="dh-card">
+        <span class="dh-badge ${item.status}">${
+          item.status === 'new' ? '🆕 Baru 2026' :
+          item.status === 'upcoming' ? '⏳ Upcoming' : '🐉 Ongoing'
+        }</span>
+        <div class="dh-title">${item.title}</div>
+        <div class="dh-desc">${item.desc}</div>
+        <div class="dh-meta">
+          <span>🎭 ${item.genre}</span>
+          <span>📺 ${item.platform}</span>
+        </div>
+      </div>`
+    ).join('');
+  }
+
+  // ══════════════════════════════════════════
+  // RENDER: UPCOMING 2026–2028
+  // ══════════════════════════════════════════
+  function renderUpcoming() {
+    const container = document.getElementById('upcoming-content');
+    if (!container) return;
+    const TYPE_ICON = { anime:'🎌', manhwa:'📖', donghua:'🐉', ln:'📚', movie:'🎬' };
+    container.innerHTML = Object.entries(UPCOMING).map(([year, items]) => `
+      <div class="up-year-group">
+        <div class="up-year-label">
+          <span class="up-year-num">${year}</span>
+          <span class="up-year-line"></span>
+        </div>
+        <div class="up-grid">
+          ${items.map(item => `
+            <div class="up-card">
+              <span class="up-badge ${item.type}">${TYPE_ICON[item.type] || '🎌'} ${item.type.toUpperCase()}</span>
+              <div class="up-title">${item.title}</div>
+              <div class="up-window">📅 ${item.window}</div>
+              <div class="up-desc">${item.desc}</div>
+              <div class="up-platform">📺 ${item.platform}</div>
+            </div>`
+          ).join('')}
+        </div>
+      </div>`
+    ).join('');
+  }
+    // ══════════════════════════════════════════
+  // INIT: RENDER SEMUA
+  // ══════════════════════════════════════════
+  renderGrids();
+  renderSchedule();
+  renderManhwa2026();
+  renderDonghua2026();
+  renderUpcoming();
+
+  // ══════════════════════════════════════════
+  // EVENTS: TABS & FILTERS
+  // ══════════════════════════════════════════
+
+  // Tab rekomendasi
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // Genre filter per panel
+  document.querySelectorAll('.genre-bar').forEach(bar => {
+    bar.querySelectorAll('.genre-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        bar.querySelectorAll('.genre-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const panel = bar.closest('.tab-panel');
+        panel.querySelectorAll('.rec-card').forEach(card => {
+          card.dataset.hidden = (btn.dataset.genre !== 'all' && card.dataset.genre !== btn.dataset.genre) ? 'true' : 'false';
+        });
+      });
+    });
+  });
+
+  // Filter hari jadwal
+  document.querySelectorAll('.day-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.day-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const day = btn.dataset.day;
+      document.querySelectorAll('.sch-card').forEach(card => {
+        card.dataset.hidden = (day !== 'all' && card.dataset.day !== day) ? 'true' : 'false';
+      });
+    });
+  });
+
+  // Filter manhwa 2026
+  document.querySelectorAll('.m26-filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.m26-filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const filter = btn.dataset.filter;
+      document.querySelectorAll('.m26-card').forEach(card => {
+        const s = card.dataset.status;
+        const show = filter === 'all' ||
+                     (filter === 'new' && s === 'new') ||
+                     (filter === 'ongoing' && (s === 'ongoing' || s === 'hot')) ||
+                     (filter === 'upcoming' && s === 'upcoming');
+        card.dataset.hidden = show ? 'false' : 'true';
+      });
+    });
+  });
+
+  // ══════════════════════════════════════════
+  // NAV: SCROLL PROGRESS + ACTIVE + SHRINK
+  // ══════════════════════════════════════════
+  const progressBar = document.getElementById('scroll-progress-bar');
+  const mainNav = document.getElementById('main-nav');
+  const backTop = document.getElementById('back-to-top');
+  const sections = ['about','rekomen','content','sites','jadwal','manhwa2026','donghua2026','upcoming','sites','contact'];
+
+  function updateNav() {
+    const scrollY = window.scrollY;
+    const docH = document.documentElement.scrollHeight - window.innerHeight;
+
+    // Progress bar
+    progressBar.style.width = (scrollY / docH * 100) + '%';
+
+    // Shrink nav
+    mainNav.classList.toggle('scrolled', scrollY > 60);
+
+    // Back to top
+    backTop.classList.toggle('visible', scrollY > 400);
+
+    // Active section highlight
+    let current = '';
+    sections.forEach(id => {
+      const el = document.getElementById(id);
+      if (el && el.getBoundingClientRect().top <= 100) current = id;
+    });
+    document.querySelectorAll('[data-section]').forEach(a => {
+      a.classList.toggle('active', a.dataset.section === current);
+    });
+  }
+
+  window.addEventListener('scroll', updateNav, { passive: true });
+  updateNav();
+
+  // ── Hamburger / Drawer ──────────────────
+  const burger = document.getElementById('nav-burger');
+  const drawer = document.getElementById('nav-drawer');
+
+  burger.addEventListener('click', () => {
+    const isOpen = drawer.classList.toggle('open');
+    burger.classList.toggle('open', isOpen);
+    document.body.style.overflow = isOpen ? 'hidden' : '';
+  });
+
+  drawer.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => {
+      drawer.classList.remove('open');
+      burger.classList.remove('open');
+      document.body.style.overflow = '';
+    });
+  });
+
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: .12 });
+  document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
